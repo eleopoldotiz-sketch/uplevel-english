@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>UpLevel English v2.0 • B1 → C1</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141824;
+      --surface-2: #1d2233;
+      --border: #2a3147;
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ok: #10b981;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 13, 18, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.3px; }
+    .badge-lvl {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 800;
+    }
+    .stats-top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .pill-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 10px; border-radius: 99px; display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .15s;
+    }
+    .pill-btn.active, .pill-btn:hover { border-color: var(--accent); background: rgba(124,92,255,.18); }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px;
+      display: grid; place-items: center;
+    }
+
+    main { padding: 14px 16px; flex: 1; }
+    .screen { display: none; animation: fadeIn .22s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, #10131e 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+      padding: 4px 10px; border-radius: 99px; background: rgba(124,92,255,.16); color: #c4b5fd;
+    }
+    .tag.music { background: rgba(236,72,153,.16); color: #f9a8d4; }
+    .tag.travel { background: rgba(34,211,238,.16); color: #67e8f9; }
+    .tag.ted { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .tag.exam { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .tag.review { background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .card-lvl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .story { font-size: 16px; line-height: 1.5; margin: 0 0 14px; }
+    .question { font-size: 14px; color: #dbeafe; font-weight: 600; margin: 0 0 12px; }
+    .audio-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+
+    .keyword-pill {
+      display: inline-block;
+      background: rgba(245,158,11,.16);
+      border: 1px solid rgba(245,158,11,.4);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      margin: 6px 0 10px;
+    }
+
+    .video-wrap {
+      position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+      border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+      background: #07090e; border: 1px solid var(--border);
+    }
+    .video-wrap iframe {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+    }
+    .video-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
+    .link-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; font-size: 13px; font-weight: 700;
+      padding: 10px 14px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+
+    .notes-box {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: rgba(34,211,238,.05); border: 1px solid rgba(34,211,238,.25);
+      display: none;
+    }
+    .notes-box.open { display: block; animation: fadeIn .18s ease; }
+    .notes-box textarea { min-height: 78px; font-size: 13px; background: var(--surface); margin-top: 6px; }
+    .notes-saved { font-size: 11.5px; color: var(--ok); margin-top: 6px; min-height: 15px; }
+
+    .opt {
+      width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; font-size: 14px; cursor: pointer; transition: .15s;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); }
+    .opt.correct { background: rgba(16,185,129,.18); border-color: var(--ok); color: #d1fae5; }
+    .opt.wrong { background: rgba(239,68,68,.18); border-color: var(--bad); color: #fee2e2; }
+    .opt:disabled { cursor: default; }
+
+    .feedback {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(124,92,255,.1); border: 1px solid rgba(124,92,255,.3);
+      font-size: 13.5px; line-height: 1.45; display: none;
+    }
+    .feedback.show { display: block; }
+    .c1-box {
+      margin-top: 8px; padding: 10px; border-radius: 10px;
+      background: rgba(34,211,238,.08); border-left: 3px solid var(--accent-2);
+      font-size: 13px;
+    }
+
+    .review-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-top: 10px;
+    }
+    .review-old {
+      font-size: 15px; font-weight: 600; color: #fca5a5;
+      margin: 6px 0 12px; line-height: 1.45;
+    }
+    .review-answer {
+      display: none; margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: rgba(16,185,129,.12); border-left: 3px solid var(--ok);
+    }
+    .review-answer.show { display: block; animation: fadeIn .18s ease; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #5b45e0); color: #fff;
+      width: 100%;
+    }
+    .btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn.done { background: rgba(16,185,129,.18); border: 1px solid var(--ok); color: #a7f3d0; }
+    .btn.small { padding: 7px 12px; font-size: 12.5px; width: auto; border-radius: 99px; }
+    .btn.recording { background: var(--bad); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1;} 50% { opacity: .72;} }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-row > .btn { flex: 1; min-width: 105px; padding: 10px 10px; font-size: 13px; }
+
+    textarea, input[type="text"], input[type="url"], input[type="password"], select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 12px; font-size: 14px;
+      font-family: inherit; outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; text-align: center;
+    }
+    .kpi .val { font-size: 20px; font-weight: 800; color: #fff; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .bar-wrap { background: var(--surface-2); height: 10px; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width .35s; }
+
+    .log-item {
+      padding: 12px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px;
+    }
+    .log-item .old { color: #fca5a5; text-decoration: line-through; display: block; margin-bottom: 4px; }
+    .log-item .new { color: #6ee7b7; font-weight: 700; display: block; }
+    .log-item .note { color: var(--muted); font-size: 12px; margin-top: 4px; display: block; }
+
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; z-index: 25;
+      background: rgba(11, 13, 18, 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    nav button {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 2px;
+    }
+    nav button .ico { font-size: 18px; }
+    nav button.active { color: #fff; }
+    nav button.active .ico { filter: drop-shadow(0 0 8px rgba(124,92,255,.9)); }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--surface);
+      border-top: 1px solid var(--border); border-radius: 22px 22px 0 0;
+      padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 8px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 6px 0 12px; }
+    .empty { text-align: center; color: var(--muted); padding: 20px 12px; font-size: 13.5px; }
+    .status-msg { font-size: 12.5px; color: var(--accent-2); margin-top: 8px; min-height: 18px; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span>UpLevel</span>
+      <span class="badge-lvl" id="headerLevel">B1 → C1</span>
+    </div>
+    <div class="stats-top">
+      <button class="pill-btn" id="openProgressBtn" title="Apri Progressi e Ripasso errori">
+        <span>🔥 <span id="topStreak">0</span></span>
+        <span>⚡ <span id="topXp">0</span></span>
+      </button>
+      <button class="icon-btn" id="openSettings" title="Impostazioni">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCREEN 1: FEED -->
+    <section id="scr-feed" class="screen active">
+      <div class="chips" id="topicChips">
+        <button class="chip active" data-topic="all">✨ Mix</button>
+        <button class="chip" data-topic="tv">🎬 Serie TV</button>
+        <button class="chip" data-topic="music">🎧 Musica</button>
+        <button class="chip" data-topic="travel">✈️ Viaggi</button>
+      </div>
+
+      <div id="feedCardContainer"></div>
+
+      <div class="btn-row">
+        <button class="btn secondary" id="btnNextCard">Prossima card →</button>
+        <button class="btn" id="btnAiCard">✨ Genera con AI</button>
+      </div>
+      <div class="status-msg" id="feedStatus"></div>
+    </section>
+
+    <!-- SCREEN 2: VIDEO (YOUTUBE & TED) -->
+    <section id="scr-video" class="screen">
+      <div class="card">
+        <div class="card-top">
+          <span class="tag ted">YouTube & TED</span>
+          <span class="card-lvl">Listening C1</span>
+        </div>
+        <p class="hint" style="margin-top:0;">
+          Incolla un link di <strong>YouTube</strong> (video o Short) o di <strong>TED.com</strong> per guardarlo qui, salvare vocaboli e generare una sfida AI.
+        </p>
+        <input type="text" id="vidTitle" placeholder="Titolo breve (es. Intervista a Zendaya)" style="margin-bottom:8px;" />
+        <input type="url" id="vidUrl" placeholder="Incolla link YouTube o TED..." style="margin-bottom:8px;" />
+        <select id="vidTopic" style="margin-bottom:8px;">
+          <option value="tv">🎬 Serie TV</option>
+          <option value="music">🎧 Musica</option>
+          <option value="travel">✈️ Viaggi</option>
+          <option value="ted">💡 TED Talk</option>
+        </select>
+        <button class="btn" id="btnAddVideo">+ Aggiungi video alla playlist</button>
+        <div class="status-msg" id="videoStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="tag">Canali consigliati</span>
+          <span class="card-lvl">Apri e copia link</span>
+        </div>
+        <div class="quick-links">
+          <a class="link-btn" href="https://www.ted.com/talks" target="_blank" rel="noopener">🔴 TED Talks</a>
+          <a class="link-btn" href="https://www.youtube.com/@TEDEd" target="_blank" rel="noopener">🎓 TED-Ed</a>
+          <a class="link-btn" href="https://www.youtube.com/@bbclearningenglish" target="_blank" rel="noopener">🇬🇧 BBC Learning</a>
+          <a class="link-btn" href="https://www.youtube.com/@nprmusic" target="_blank" rel="noopener">🎧 NPR Music</a>
+          <a class="link-btn" href="https://www.youtube.com/results?search_query=tv+series+cast+interview+english" target="_blank" rel="noopener">🎬 Interviste Serie</a>
+          <a class="link-btn" href="https://www.youtube.com/results?search_query=travel+vlog+english+subtitles" target="_blank" rel="noopener">✈️ Travel Vlog</a>
+        </div>
+      </div>
+
+      <div class="chips" id="videoFilterChips">
+        <button class="chip active" data-vfilter="all">✨ Tutti</button>
+        <button class="chip" data-vfilter="tv">🎬 Serie TV</button>
+        <button class="chip" data-vfilter="music">🎧 Musica</button>
+        <button class="chip" data-vfilter="travel">✈️ Viaggi</button>
+        <button class="chip" data-vfilter="ted">💡 TED</button>
+      </div>
+
+      <div id="videoListContainer"></div>
+    </section>
+
+    <!-- SCREEN 3: C1 EXAM PRACTICE -->
+    <section id="scr-exam" class="screen">
+      <div class="chips" id="examFilterChips">
+        <button class="chip active" data-efilter="all">🎓 Tutte le prove</button>
+        <button class="chip" data-efilter="cloze">Part 1 • Choice</button>
+        <button class="chip" data-efilter="open">Part 2 • Open Cloze</button>
+        <button class="chip" data-efilter="wordform">Part 3 • Word Form</button>
+        <button class="chip" data-efilter="transform">Part 4 • Transform</button>
+      </div>
+
+      <div id="examCardContainer"></div>
+
+      <div class="btn-row">
+        <button class="btn secondary" id="btnNextExam">Prossimo test →</button>
+        <button class="btn" id="btnAiExam">✨ Nuova domanda AI</button>
+      </div>
+      <div class="status-msg" id="examStatus"></div>
+    </section>
+
+    <!-- SCREEN 4: LEVEL UP C1 -->
+    <section id="scr-levelup" class="screen">
+      <div class="card">
+        <div class="card-top">
+          <span class="tag">B1 → C1 Rewriter</span>
+          <span class="card-lvl">Natural English</span>
+        </div>
+        <p class="story" style="font-size:14.5px; color:var(--muted);">
+          Scrivi una frase o un'opinione su una serie TV, una canzone o un viaggio (anche con errori o stile semplice). La trasformiamo in inglese naturale da livello C1.
+        </p>
+        <textarea id="b1Input" placeholder="Es: I really liked the last episode because the end was very surprising and the music was very good."></textarea>
+        <div class="btn-row">
+          <button class="btn" id="btnLevelUp">🚀 Level Up to C1</button>
+        </div>
+        <div class="status-msg" id="levelupStatus"></div>
+        <div class="feedback" id="levelupOutput"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: VOICE -->
+    <section id="scr-voice" class="screen">
+      <div class="card">
+        <div class="card-top">
+          <span class="tag travel">Speaking • 30s</span>
+          <span class="card-lvl" id="voiceAccentBadge">UK • en-GB</span>
+        </div>
+        <p class="story" id="voicePromptText"></p>
+        <div class="audio-row">
+          <button class="btn secondary small" id="btnReadPrompt">🔊 Ascolta</button>
+          <button class="btn secondary small" id="btnNewVoicePrompt">🔄 Cambia sfida</button>
+        </div>
+        <button class="btn" id="btnRecord">🎙️ Tocca per parlare</button>
+        <div class="status-msg" id="voiceStatus"></div>
+        <div style="margin-top:12px;">
+          <textarea id="voiceTranscript" placeholder="Qui comparirà la tua risposta vocale (puoi anche correggerla o scriverla a mano)..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="btnAnalyzeVoice">✨ Analizza la risposta</button>
+        </div>
+        <div class="feedback" id="voiceFeedback"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: PROGRESSI (ACCESSIBILE DALL'HEADER) -->
+    <section id="scr-progress" class="screen">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val" id="kpiStreak">0</div><div class="lbl">Giorni streak</div></div>
+        <div class="kpi"><div class="val" id="kpiXp">0</div><div class="lbl">XP totali</div></div>
+        <div class="kpi"><div class="val" id="kpiUpgrades">0</div><div class="lbl">Da ripassare</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="tag">Roadmap B1 → C1</span>
+          <span class="card-lvl" id="progressRank">B1 Strong</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" id="progressBar"></div></div>
+        <div class="hint" style="margin-bottom:0;" id="progressHint">0 / 1000 XP per raggiungere la fascia C1</div>
+      </div>
+
+      <!-- RIPASSA I TUOI ERRORI -->
+      <div class="card">
+        <div class="card-top">
+          <span class="tag review">Ripassa i tuoi errori</span>
+          <span class="card-lvl" id="reviewCounter">0 voci</span>
+        </div>
+        <div id="reviewContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="tag music">Registro completo</span>
+          <button class="btn secondary small" id="btnClearLog" style="padding:4px 10px; font-size:11px;">Svuota</button>
+        </div>
+        <div id="logContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-target="scr-feed"><span class="ico">🔥</span>Feed</button>
+    <button data-target="scr-video"><span class="ico">📺</span>Video</button>
+    <button data-target="scr-exam"><span class="ico">🎓</span>C1 Test</button>
+    <button data-target="scr-levelup"><span class="ico">✨</span>Level Up</button>
+    <button data-target="scr-voice"><span class="ico">🎙️</span>Voice</button>
+  </nav>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>Impostazioni (Zero Costi)</h3>
+    <p class="hint">
+      La chiave API di <strong>Google AI Studio (Gemini gratuito)</strong> viene salvata <strong>solo sul tuo telefono</strong>. Senza chiave puoi comunque usare tutte le card, i video e i test C1 precaricati.
+    </p>
+    <label style="font-size:12.5px; font-weight:700;">Accento voce e microfono</label>
+    <select id="accentSelect" style="margin:6px 0 12px;">
+      <option value="en-GB">🇬🇧 British English (UK • Cambridge)</option>
+      <option value="en-US">🇺🇸 American English (US)</option>
+    </select>
+
+    <label style="font-size:12.5px; font-weight:700;">Gemini API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="Incolla qui la chiave AIza..." style="margin:6px 0 12px;" />
+
+    <label style="font-size:12.5px; font-weight:700;">Modello Gemini</label>
+    <input type="text" id="modelInput" placeholder="gemini-2.5-flash" style="margin:6px 0 12px;" />
+
+    <div class="btn-row">
+      <button class="btn" id="btnSaveSettings">Salva</button>
+      <button class="btn secondary" id="btnCloseSettings">Chiudi</button>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+    <label style="font-size:12.5px; font-weight:700;">Backup progressi (JSON)</label>
+    <div class="btn-row">
+      <button class="btn secondary small" id="btnExport" style="flex:1;">⬇️ Esporta</button>
+      <button class="btn secondary small" id="btnImport" style="flex:1;">⬆️ Importa</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" />
+    </div>
+    <div class="status-msg" id="settingsStatus"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "uplevel_en_state_v1";
+
+const STARTER_CARDS = [
+  {
+    topic: "tv",
+    label: "Serie TV",
+    level: "B2 → C1",
+    story: "I tried to watch just one episode before bed, but the finale left me completely hooked. Now I can't stop thinking about that plot twist.",
+    question: "Come diresti in inglese naturale C1 'sono rimasta incollata allo schermo tutta la notte'?",
+    options: [
+      "I binge-watched the whole season in one sitting.",
+      "I looked the whole season in one night.",
+      "I was attached on the TV all the season."
+    ],
+    correct: 0,
+    explanation: "'To binge-watch' è il verbo perfetto per guardare più episodi di fila; 'in one sitting' aggiunge la sfumatura naturale C1 ('tutto d'un fiato').",
+    c1Upgrade: "I ended up binge-watching the entire season in one sitting—the cliffhanger was too compelling to ignore."
+  },
+  {
+    topic: "music",
+    label: "Musica",
+    level: "B2 → C1",
+    story: "Her new album grew on me after the third listen. At first it felt repetitive, but the lyrics hit way harder live.",
+    question: "Cosa significa l'espressione 'grew on me' in questa frase?",
+    options: [
+      "Mi è piaciuto sempre di più col tempo.",
+      "È diventato troppo lungo da ascoltare.",
+      "Ha smesso subito di piacermi."
+    ],
+    correct: 0,
+    explanation: "Se una canzone o una persona 'grows on you', all'inizio non ti convince del tutto ma poi ti conquista.",
+    c1Upgrade: "It's a bit of a slow burn, but the album really grew on me—especially the raw vocals on the acoustic track."
+  },
+  {
+    topic: "travel",
+    label: "Viaggi",
+    level: "B2 → C1",
+    story: "We skipped the main tourist traps and wandered down a quiet alley where we stumbled upon an amazing little café.",
+    question: "Quale verbo sostituisce in modo più naturale 'trovare per caso'?",
+    options: [
+      "stumble upon",
+      "fall inside",
+      "meet by accident"
+    ],
+    correct: 0,
+    explanation: "'To stumble upon' è uno dei phrasal verb più eleganti da usare nei racconti di viaggio (livello B2/C1).",
+    c1Upgrade: "Veering off the beaten path paid off—we stumbled upon a hidden gem tucked away from the crowds."
+  },
+  {
+    topic: "tv",
+    label: "Serie TV",
+    level: "B2 → C1",
+    story: "Honestly, the sequel didn't live up to the hype. Great cinematography, sure, but the storyline felt painfully predictable.",
+    question: "Cosa significa 'live up to the hype'?",
+    options: [
+      "Essere all'altezza delle aspettative.",
+      "Superare il budget di produzione.",
+      "Uscire in ritardo rispetto al previsto."
+    ],
+    correct: 0,
+    explanation: "Espressione chiave per recensire serie, film, concerti e ristoranti senza ripetere sempre 'meet expectations'.",
+    c1Upgrade: "As much as I wanted to love it, the second season simply failed to live up to the hype."
+  },
+  {
+    topic: "music",
+    label: "Musica",
+    level: "B2 → C1",
+    story: "I've had that chorus stuck in my head since the festival. It's such an earworm!",
+    question: "Se chiami una canzone 'an earworm', intendi che:",
+    options: [
+      "È così orecchiabile che non ti esce più dalla testa.",
+      "È un brano triste e molto lento.",
+      "È una canzone ascoltata pochissimo."
+    ],
+    correct: 0,
+    explanation: "Slang naturale perfetto per descrivere un ritornello che continui a canticchiare senza volerlo.",
+    c1Upgrade: "That track is an absolute earworm—the synth hook has been living rent-free in my head all week."
+  },
+  {
+    topic: "travel",
+    label: "Viaggi",
+    level: "B2 → C1",
+    story: "We packed light, booked a last-minute flight, and played it by ear once we landed in Lisbon.",
+    question: "Cosa significa 'play it by ear' in viaggio?",
+    options: [
+      "Improvvisare e decidere sul momento.",
+      "Ascoltare la radio locale per orientarsi.",
+      "Prenotare ogni singola tappa in anticipo."
+    ],
+    correct: 0,
+    explanation: "Idiom molto usato tra giovani madrelingua quando si viaggia senza un itinerario rigido.",
+    c1Upgrade: "Rather than sticking to a rigid itinerary, we decided to play it by ear and just soak up the vibe."
+  }
+];
+
+const STARTER_EXAMS = [
+  {
+    type: "cloze",
+    standard: "Cambridge C1 • Part 1",
+    instruction: "Scegli l'unica opzione che forma la collocation corretta.",
+    prompt: "The director was widely praised for ______ justice to the original novel in the TV adaptation.",
+    options: ["doing", "making", "giving", "paying"],
+    correct: 0,
+    explanation: "La collocation fissa è 'to do justice to something' (rendere giustizia a qualcosa). 'Pay' si usa con 'attention/tribute'."
+  },
+  {
+    type: "cloze",
+    standard: "IELTS / Cambridge C1",
+    instruction: "Scegli la parola più adatta al registro formale/C1.",
+    prompt: "Despite the torrential rain, the open-air festival went ahead as planned, ______ the organizers' expectations.",
+    options: ["exceeding", "passing", "overcoming", "winning"],
+    correct: 0,
+    explanation: "'To exceed expectations' è la collocation standard di livello C1 per dire 'superare le aspettative'."
+  },
+  {
+    type: "open",
+    standard: "Cambridge C1 • Part 2",
+    instruction: "Scrivi UNA sola parola che completi correttamente la frase.",
+    prompt: "Not ______ did the band sell out the arena, but they also broke the streaming record overnight.",
+    answer: "only",
+    explanation: "Costruzione inversa tipica del C1: 'Not only + verbo ausiliare + soggetto ..., but also ...'."
+  },
+  {
+    type: "open",
+    standard: "Cambridge C1 • Part 2",
+    instruction: "Scrivi UNA sola parola che completi correttamente la frase.",
+    prompt: "Little ______ we know that the final episode would end on such a shocking cliffhanger.",
+    answer: "did",
+    explanation: "Con l'avverbio negativo 'Little' a inizio frase si usa l'inversione soggetto-ausiliare al passato: 'Little did we know'."
+  },
+  {
+    type: "wordform",
+    standard: "Cambridge C1 • Part 3",
+    instruction: "Trasforma la parola tra parentesi per adattarla al contesto.",
+    prompt: "Backpacking across Iceland turned out to be an ______ experience that changed how I travel.",
+    keyword: "FORGET",
+    answer: "unforgettable",
+    explanation: "Prefisso negativo 'un-' + radice + suffisso '-able': 'unforgettable' (indimenticabile)."
+  },
+  {
+    type: "wordform",
+    standard: "Cambridge C1 • Part 3",
+    instruction: "Trasforma la parola tra parentesi per adattarla al contesto.",
+    prompt: "The plot was so ______ that everyone guessed the killer in the very first scene.",
+    keyword: "PREDICT",
+    answer: "predictable",
+    explanation: "Serve un aggettivo con suffisso '-able': 'predictable' (prevedibile)."
+  },
+  {
+    type: "transform",
+    standard: "Cambridge C1 • Part 4",
+    instruction: "Riscrivi la frase usando la parola in maiuscolo (da 3 a 6 parole), senza cambiarla.",
+    prompt: "Original: I'm sure you didn't see Sarah at the concert because she's in Madrid.\n\nYou ____________________ Sarah at the concert because she's in Madrid.",
+    keyword: "HAVE",
+    answer: "can't have seen",
+    altAnswers: ["cannot have seen", "couldn't have seen"],
+    explanation: "Deduzione negativa al passato in inglese C1: 'can't / couldn't + have + participio passato'."
+  },
+  {
+    type: "transform",
+    standard: "Cambridge C1 • Part 4",
+    instruction: "Riscrivi la frase usando la parola in maiuscolo (da 3 a 6 parole), senza cambiarla.",
+    prompt: "Original: People say this indie series is the best show of the decade.\n\nThis indie series ____________________ the best show of the decade.",
+    keyword: "SAID",
+    answer: "is said to be",
+    altAnswers: ["is said to have been"],
+    explanation: "Passivo impersonale molto richiesto nel Cambridge C1: 'Subject + is said to be...'."
+  }
+];
+
+const VOICE_PROMPTS = [
+  { topic: "Serie TV", text: "You have 30 seconds to recommend your favourite TV series. Try using 'compelling' and 'plot twist'." },
+  { topic: "Musica", text: "Describe a live concert or a song that changed your mood. Try using 'gave me chills' or 'grew on me'." },
+  { topic: "Viaggi", text: "Tell me about a trip that didn't go as planned—and why it became memorable. Try using 'off the beaten path' or 'play it by ear'." },
+  { topic: "Serie TV", text: "Do you prefer binge-watching a whole season or waiting week by week? Defend your opinion!" },
+  { topic: "Viaggi", text: "If you could wake up in any city tomorrow morning, where would you go and what's the very first thing you'd do?" }
+];
+
+const defaultState = {
+  xp: 0,
+  streak: 0,
+  lastActive: null,
+  apiKey: "",
+  model: "gemini-2.5-flash",
+  accent: "en-GB",
+  logs: [],
+  cards: [...STARTER_CARDS],
+  exams: [...STARTER_EXAMS],
+  videos: []
+};
+
+let state = loadState();
+let currentTopic = "all";
+let currentVideoFilter = "all";
+let currentExamFilter = "all";
+let currentCardIndex = 0;
+let currentExamIndex = 0;
+let currentVoiceIdx = 0;
+let reviewIndex = 0;
+let recognition = null;
+let isRecording = false;
+const openNoteIds = new Set();
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!saved) return { ...defaultState };
+    return {
+      ...defaultState,
+      ...saved,
+      accent: saved.accent === "en-US" ? "en-US" : "en-GB",
+      cards: saved.cards?.length ? saved.cards : [...STARTER_CARDS],
+      exams: saved.exams?.length ? saved.exams : [...STARTER_EXAMS],
+      videos: Array.isArray(saved.videos) ? saved.videos : []
+    };
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateHeaderAndProgress();
+}
+
+function markActivity(xpAdd) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastActive !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = (state.lastActive === yesterday) ? state.streak + 1 : 1;
+    state.lastActive = today;
+  }
+  state.xp += xpAdd;
+  saveState();
+}
+
+function getRank(xp) {
+  if (xp < 250) return { label: "B1 → B2", desc: "B1 Solid" };
+  if (xp < 600) return { label: "B2 → C1", desc: "B2 Confident" };
+  if (xp < 1000) return { label: "B2+ → C1", desc: "C1 Approaching" };
+  return { label: "C1 Ready", desc: "C1 Natural" };
+}
+
+function updateHeaderAndProgress() {
+  const r = getRank(state.xp);
+  document.getElementById("headerLevel").textContent = r.label;
+  document.getElementById("topStreak").textContent = state.streak;
+  document.getElementById("topXp").textContent = state.xp;
+  document.getElementById("kpiStreak").textContent = state.streak;
+  document.getElementById("kpiXp").textContent = state.xp;
+  document.getElementById("kpiUpgrades").textContent = state.logs.length;
+  document.getElementById("progressRank").textContent = r.desc;
+  document.getElementById("voiceAccentBadge").textContent = state.accent === "en-US" ? "US • en-US" : "UK • en-GB";
+  const pct = Math.min(100, Math.round((state.xp / 1000) * 100));
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressHint").textContent = `${state.xp} / 1000 XP verso la fascia C1 (${pct}%)`;
+  renderReview();
+  renderLogs();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function norm(s) {
+  return String(s || "").trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ");
+}
+
+// --- NAVIGATION ---
+function showScreen(targetId) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(targetId).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.toggle("active", b.dataset.target === targetId);
+  });
+  document.getElementById("openProgressBtn").classList.toggle("active", targetId === "scr-progress");
+}
+
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => showScreen(btn.dataset.target));
+});
+document.getElementById("openProgressBtn").addEventListener("click", () => showScreen("scr-progress"));
+
+// --- RIPASSA I TUOI ERRORI ---
+function renderReview() {
+  const box = document.getElementById("reviewContainer");
+  const counter = document.getElementById("reviewCounter");
+  counter.textContent = `${state.logs.length} ${state.logs.length === 1 ? "voce" : "voci"}`;
+
+  if (!state.logs.length) {
+    box.innerHTML = `<div class="empty">Tutto ripassato! 🎉<br/>Quando fai un errore o usi <strong>Level Up</strong>, gli spunti compariranno qui.</div>`;
+    return;
+  }
+
+  const idx = reviewIndex % state.logs.length;
+  const item = state.logs[idx];
+  box.innerHTML = `
+    <div class="review-box">
+      <div style="font-size:11.5px; color:var(--muted); text-transform:uppercase; font-weight:700;">Come la miglioreresti in stile C1?</div>
+      <div class="review-old">"${esc(item.old)}"</div>
+      <button class="btn secondary small" id="btnRevealReview">👁️ Mostra versione C1</button>
+      <div class="review-answer" id="reviewAnswerBox">
+        <div style="color:#6ee7b7; font-weight:700; margin-bottom:4px;">✨ ${esc(item.new)}</div>
+        <div style="font-size:12.5px; color:var(--muted);">${esc(item.note || "")}</div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn secondary small" id="btnReviewAgain">🔁 Ancora da rivedere</button>
+          <button class="btn small" id="btnReviewMastered">✅ Imparato (+15 XP)</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btnRevealReview").addEventListener("click", () => {
+    document.getElementById("reviewAnswerBox").classList.add("show");
+  });
+  document.getElementById("btnReviewAgain").addEventListener("click", () => {
+    reviewIndex = (idx + 1) % state.logs.length;
+    renderReview();
+  });
+  document.getElementById("btnReviewMastered").addEventListener("click", () => {
+    state.logs.splice(idx, 1);
+    if (reviewIndex >= state.logs.length) reviewIndex = 0;
+    markActivity(15);
+  });
+}
+
+function renderLogs() {
+  const box = document.getElementById("logContainer");
+  if (!state.logs.length) {
+    box.innerHTML = `<div class="empty">Ancora nessun upgrade salvato.</div>`;
+    return;
+  }
+  box.innerHTML = state.logs.slice(0, 15).map(l => `
+    <div class="log-item">
+      <span class="old">${esc(l.old)}</span>
+      <span class="new">✨ ${esc(l.new)}</span>
+      <span class="note">${esc(l.note || "")}</span>
+    </div>
+  `).join("");
+}
+
+// --- EXAM SCREEN ---
+function filteredExams() {
+  return currentExamFilter === "all"
+    ? state.exams
+    : state.exams.filter(e => e.type === currentExamFilter);
+}
+
+function renderCurrentExam() {
+  const list = filteredExams();
+  const container = document.getElementById("examCardContainer");
+  if (!list.length) {
+    container.innerHTML = `<div class="card empty">Nessun esercizio in questa categoria. Premi "Nuova domanda AI"!</div>`;
+    return;
+  }
+  const ex = list[currentExamIndex % list.length];
+  const kwHtml = ex.keyword ? `<div><span class="keyword-pill">${esc(ex.keyword)}</span></div>` : "";
+  const formattedPrompt = esc(ex.prompt).replace(/\n/g, "<br/>");
+
+  if (ex.type === "cloze") {
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-top">
+          <span class="tag exam">${esc(ex.standard || "Cambridge C1")}</span>
+          <span class="card-lvl">Multiple Choice</span>
+        </div>
+        <p class="hint" style="margin-top:0;">${esc(ex.instruction)}</p>
+        <p class="story">${formattedPrompt}</p>
+        <div id="examOptsWrap">
+          ${ex.options.map((o, i) => `<button class="opt" data-eidx="${i}">${esc(o)}</button>`).join("")}
+        </div>
+        <div class="feedback" id="examFeedback"></div>
+      </div>
+    `;
+    container.querySelectorAll(".opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.eidx);
+        const all = container.querySelectorAll(".opt");
+        all.forEach(b => b.disabled = true);
+        const fb = document.getElementById("examFeedback");
+        if (idx === ex.correct) {
+          btn.classList.add("correct");
+          markActivity(30);
+          fb.innerHTML = `<strong>✅ Risposta da C1! +30 XP</strong><br/>${esc(ex.explanation)}`;
+        } else {
+          btn.classList.add("wrong");
+          all[ex.correct]?.classList.add("correct");
+          state.logs.unshift({ old: ex.options[idx], new: ex.options[ex.correct], note: ex.standard });
+          markActivity(5);
+          fb.innerHTML = `<strong>💡 Quasi! La risposta giusta è "${esc(ex.options[ex.correct])}".</strong><br/>${esc(ex.explanation)}`;
+        }
+        fb.classList.add("show");
+      });
+    });
+  } else {
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-top">
+          <span class="tag exam">${esc(ex.standard || "Cambridge C1")}</span>
+          <span class="card-lvl">${ex.type === "open" ? "Open Cloze" : (ex.type === "wordform" ? "Word Formation" : "Key Word Transform")}</span>
+        </div>
+        <p class="hint" style="margin-top:0;">${esc(ex.instruction)}</p>
+        <p class="story" style="font-size:15px;">${formattedPrompt}</p>
+        ${kwHtml}
+        <input type="text" id="examTextInput" placeholder="Scrivi qui la risposta..." style="margin-bottom:10px;" />
+        <button class="btn" id="btnCheckExam">Verifica risposta</button>
+        <div class="feedback" id="examFeedback"></div>
+      </div>
+    `;
+    document.getElementById("btnCheckExam").addEventListener("click", () => {
+      const val = norm(document.getElementById("examTextInput").value);
+      const fb = document.getElementById("examFeedback");
+      if (!val) return;
+      const accepted = [norm(ex.answer), ...(ex.altAnswers || []).map(norm)];
+      if (accepted.includes(val)) {
+        markActivity(35);
+        fb.innerHTML = `<strong>✅ Perfetto! +35 XP</strong><br/>Risposta attesa: <strong>${esc(ex.answer)}</strong><div class="c1-box">${esc(ex.explanation)}</div>`;
+      } else {
+        state.logs.unshift({ old: val, new: ex.answer, note: ex.standard });
+        markActivity(5);
+        fb.innerHTML = `<strong>💡 Risposta attesa: "${esc(ex.answer)}"</strong><br/><div class="c1-box">${esc(ex.explanation)}</div>`;
+      }
+      fb.classList.add("show");
+    });
+  }
+}
+
+document.querySelectorAll("#examFilterChips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#examFilterChips .chip").forEach(x => x.classList.remove("active"));
+    ch.classList.add("active");
+    currentExamFilter = ch.dataset.efilter;
+    currentExamIndex = 0;
+    renderCurrentExam();
+  });
+});
+
+document.getElementById("btnNextExam").addEventListener("click", () => {
+  currentExamIndex++;
+  renderCurrentExam();
+});
+
+document.getElementById("btnAiExam").addEventListener("click", async () => {
+  const st = document.getElementById("examStatus");
+  const types = ["cloze", "open", "wordform", "transform"];
+  const chosen = currentExamFilter === "all"
+    ? types[Math.floor(Math.random() * types.length)]
+    : currentExamFilter;
+  st.textContent = "Creo un nuovo test stile Cambridge C1...";
+  try {
+    let prompt = "";
+    if (chosen === "cloze") {
+      prompt = `Genera 1 domanda stile Cambridge C1 Advanced Use of English Part 1 (Multiple-Choice Cloze) ambientata su serie TV, musica o viaggi. Rispondi SOLO in JSON valido:
+{"type":"cloze","standard":"Cambridge C1 • Part 1","instruction":"Scegli l'unica opzione corretta.","prompt":"Frase con ______","options":["a","b","c","d"],"correct":0,"explanation":"Spiegazione breve in italiano"}`;
+    } else if (chosen === "open") {
+      prompt = `Genera 1 domanda stile Cambridge C1 Part 2 (Open Cloze, 1 sola parola mancante grammaticale o connettore). Rispondi SOLO in JSON valido:
+{"type":"open","standard":"Cambridge C1 • Part 2","instruction":"Scrivi UNA sola parola.","prompt":"Frase con ______","answer":"parola","explanation":"Spiegazione breve in italiano"}`;
+    } else if (chosen === "wordform") {
+      prompt = `Genera 1 domanda stile Cambridge C1 Part 3 (Word Formation). Rispondi SOLO in JSON valido:
+{"type":"wordform","standard":"Cambridge C1 • Part 3","instruction":"Trasforma la parola in maiuscolo.","prompt":"Frase con ______","keyword":"ROOTWORD","answer":"transformedword","explanation":"Spiegazione breve in italiano"}`;
+    } else {
+      prompt = `Genera 1 domanda stile Cambridge C1 Part 4 (Key Word Transformation). Rispondi SOLO in JSON valido:
+{"type":"transform","standard":"Cambridge C1 • Part 4","instruction":"Riscrivi la frase usando la parola in maiuscolo (3-6 parole).","prompt":"Original: ...\\n\\n... ______ ...","keyword":"KEYWORD","answer":"risposta corretta","altAnswers":[],"explanation":"Spiegazione breve in italiano"}`;
+    }
+    const parsed = JSON.parse(await callGemini(prompt, true));
+    state.exams.unshift(parsed);
+    currentExamIndex = 0;
+    if (currentExamFilter !== "all" && currentExamFilter !== parsed.type) {
+      currentExamFilter = parsed.type;
+    }
+    saveState();
+    renderCurrentExam();
+    st.textContent = "✨ Nuovo test C1 generato!";
+  } catch (e) {
+    st.textContent = "⚠️ " + e.message;
+  }
+});
+
+// --- VIDEO SCREEN ---
+function extractYouTubeId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("youtu.be")) return u.pathname.replace("/", "").slice(0, 11);
+    if (u.searchParams.get("v")) return u.searchParams.get("v").slice(0, 11);
+    const parts = u.pathname.split("/").filter(Boolean);
+    const idx = parts.findIndex(p => p === "embed" || p === "shorts");
+    if (idx !== -1 && parts[idx + 1]) return parts[idx + 1].slice(0, 11);
+  } catch {}
+  return null;
+}
+
+function renderVideos() {
+  const box = document.getElementById("videoListContainer");
+  const filtered = state.videos
+    .map((v, realIdx) => ({ v, realIdx }))
+    .filter(({ v }) => currentVideoFilter === "all" || v.topic === currentVideoFilter);
+
+  if (!state.videos.length) {
+    box.innerHTML = `<div class="card empty">La tua playlist è vuota.<br/>Apri uno dei canali consigliati sopra, copia il link di un video che ti ispira e incollalo qui!</div>`;
+    return;
+  }
+  if (!filtered.length) {
+    box.innerHTML = `<div class="card empty">Nessun video in questa categoria.<br/>Prova un altro filtro o aggiungine uno nuovo sopra!</div>`;
+    return;
+  }
+
+  const labelMap = { tv: "Serie TV", music: "Musica", travel: "Viaggi", ted: "TED Talk" };
+  box.innerHTML = filtered.map(({ v, realIdx: i }) => {
+    const ytId = extractYouTubeId(v.url);
+    const tagClass = v.topic === "music" ? "music" : (v.topic === "travel" ? "travel" : (v.topic === "ted" ? "ted" : ""));
+    const hasNotes = Boolean((v.notes || "").trim());
+    const notesOpen = openNoteIds.has(i);
+    const mediaHtml = ytId
+      ? `<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${esc(ytId)}" allowfullscreen loading="lazy"></iframe></div>`
+      : `<div style="margin-bottom:12px;"><a class="link-btn" href="${esc(v.url)}" target="_blank" rel="noopener">▶️ Apri su ${v.url.includes("ted.com") ? "TED.com" : "sorgente esterna"}</a></div>`;
+    return `
+      <div class="card" id="vcard-${i}">
+        <div class="card-top">
+          <span class="tag ${tagClass}">${esc(labelMap[v.topic] || "Video")}</span>
+          <button class="del-btn" data-del="${i}" title="Rimuovi">🗑️</button>
+        </div>
+        <div class="video-title">${esc(v.title)}</div>
+        ${mediaHtml}
+        <div class="btn-row">
+          <button class="btn ${v.watched ? "done" : "secondary"}" data-watch="${i}">${v.watched ? "✅ Visto" : "Segna visto"}</button>
+          <button class="btn secondary" data-toggle-notes="${i}">📝 Vocaboli${hasNotes ? " ●" : ""}</button>
+          <button class="btn" data-ai-vid="${i}">🧠 Sfida AI</button>
+        </div>
+        <div class="notes-box ${notesOpen ? "open" : ""}" id="vnotes-box-${i}">
+          <label style="font-size:12px; font-weight:700; color:var(--accent-2);">Appunti rapidi di vocaboli / espressioni</label>
+          <textarea data-notes-input="${i}" placeholder="Es: compelling = coinvolgente&#10;go off the beaten path = fuori dai soliti giri...">${esc(v.notes || "")}</textarea>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn small secondary" data-save-notes="${i}">💾 Salva appunti</button>
+          </div>
+          <div class="notes-saved" id="vnotes-status-${i}"></div>
+        </div>
+        <div class="feedback ${v.aiPrompt ? "show" : ""}" id="vfb-${i}">${v.aiPrompt || ""}</div>
+      </div>
+    `;
+  }).join("");
+
+  box.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.del);
+      openNoteIds.delete(idx);
+      state.videos.splice(idx, 1);
+      saveState();
+      renderVideos();
+    });
+  });
+
+  box.querySelectorAll("[data-watch]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.watch);
+      if (!state.videos[idx].watched) {
+        state.videos[idx].watched = true;
+        markActivity(25);
+        renderVideos();
+      }
+    });
+  });
+
+  box.querySelectorAll("[data-toggle-notes]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.toggleNotes);
+      const boxEl = document.getElementById(`vnotes-box-${idx}`);
+      if (openNoteIds.has(idx)) {
+        openNoteIds.delete(idx);
+        boxEl.classList.remove("open");
+      } else {
+        openNoteIds.add(idx);
+        boxEl.classList.add("open");
+      }
+    });
+  });
+
+  box.querySelectorAll("[data-save-notes]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.saveNotes);
+      const ta = box.querySelector(`[data-notes-input="${idx}"]`);
+      const st = document.getElementById(`vnotes-status-${idx}`);
+      state.videos[idx].notes = ta.value;
+      saveState();
+      const toggleBtn = box.querySelector(`[data-toggle-notes="${idx}"]`);
+      if (toggleBtn) toggleBtn.textContent = `📝 Vocaboli${ta.value.trim() ? " ●" : ""}`;
+      st.textContent = "✅ Appunti salvati in locale!";
+      setTimeout(() => { st.textContent = ""; }, 2000);
+    });
+  });
+
+  box.querySelectorAll("[data-ai-vid]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const idx = Number(btn.dataset.aiVid);
+      const v = state.videos[idx];
+      const fb = document.getElementById(`vfb-${idx}`);
+      fb.innerHTML = "Creo una mini-sfida C1...";
+      fb.classList.add("show");
+      try {
+        const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1 → C1).
+Ha appena guardato un video intitolato: "${v.title}" (tema: ${v.topic}).
+Genera una micro-sfida breve in JSON valido:
+{
+  "question": "1 domanda stimolante in inglese per farla rispondere a voce o per iscritto",
+  "keywords": ["parola C1 1", "parola C1 2", "espressione utile 3"],
+  "tip": "Breve suggerimento in italiano (max 20 parole)"
+}`;
+        const res = JSON.parse(await callGemini(prompt, true));
+        const html = `
+          <strong>💬 Domanda:</strong> ${esc(res.question)}
+          <div class="c1-box"><strong>Usa queste 3 parole/espressioni:</strong><br/>${(res.keywords || []).map(k => esc(k)).join(" • ")}</div>
+          <div style="margin-top:8px; font-size:12.5px; color:var(--muted);">${esc(res.tip || "")}</div>
+        `;
+        v.aiPrompt = html;
+        fb.innerHTML = html;
+        saveState();
+      } catch (e) {
+        fb.innerHTML = "⚠️ " + esc(e.message);
+      }
+    });
+  });
+}
+
+document.querySelectorAll("#videoFilterChips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#videoFilterChips .chip").forEach(x => x.classList.remove("active"));
+    ch.classList.add("active");
+    currentVideoFilter = ch.dataset.vfilter;
+    renderVideos();
+  });
+});
+
+document.getElementById("btnAddVideo").addEventListener("click", () => {
+  const title = document.getElementById("vidTitle").value.trim() || "Video in inglese";
+  const url = document.getElementById("vidUrl").value.trim();
+  const topic = document.getElementById("vidTopic").value;
+  const st = document.getElementById("videoStatus");
+  if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+    st.textContent = "⚠️ Incolla un link valido che inizi con https://";
+    return;
+  }
+  state.videos.unshift({ title, url, topic, watched: false, notes: "", aiPrompt: "" });
+  saveState();
+  renderVideos();
+  document.getElementById("vidTitle").value = "";
+  document.getElementById("vidUrl").value = "";
+  st.textContent = "✅ Video aggiunto alla playlist!";
+});
+
+// --- FEED SCREEN ---
+function filteredCards() {
+  return currentTopic === "all" ? state.cards : state.cards.filter(c => c.topic === currentTopic);
+}
+
+function renderCurrentCard() {
+  const list = filteredCards();
+  const container = document.getElementById("feedCardContainer");
+  if (!list.length) {
+    container.innerHTML = `<div class="card empty">Nessuna card per questa categoria. Premi "Genera con AI"!</div>`;
+    return;
+  }
+  const c = list[currentCardIndex % list.length];
+  const tagClass = c.topic === "music" ? "music" : (c.topic === "travel" ? "travel" : "");
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-top">
+        <span class="tag ${tagClass}">${esc(c.label || c.topic)}</span>
+        <span class="card-lvl">${esc(c.level || "B2 → C1")}</span>
+      </div>
+      <p class="story">${esc(c.story)}</p>
+      <div class="audio-row">
+        <button class="btn secondary small" onclick="speakText(${JSON.stringify(c.story).replace(/"/g,'&quot;')})">🔊 Ascolta (${state.accent === "en-US" ? "US" : "UK"})</button>
+      </div>
+      <p class="question">${esc(c.question)}</p>
+      <div id="optsWrap">
+        ${c.options.map((o, i) => `<button class="opt" data-idx="${i}">${esc(o)}</button>`).join("")}
+      </div>
+      <div class="feedback" id="cardFeedback"></div>
+    </div>
+  `;
+  container.querySelectorAll(".opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const all = container.querySelectorAll(".opt");
+      all.forEach(b => b.disabled = true);
+      const fb = document.getElementById("cardFeedback");
+      if (idx === c.correct) {
+        btn.classList.add("correct");
+        markActivity(20);
+        fb.innerHTML = `<strong>✅ Perfetto! +20 XP</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
+      } else {
+        btn.classList.add("wrong");
+        all[c.correct]?.classList.add("correct");
+        state.logs.unshift({ old: c.options[idx], new: c.options[c.correct], note: c.explanation });
+        markActivity(5);
+        fb.innerHTML = `<strong>💡 Quasi! (+5 XP per il tentativo)</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
+      }
+      fb.classList.add("show");
+    });
+  });
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = state.accent || "en-GB";
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+}
+
+async function callGemini(promptText, expectJson = false) {
+  if (!state.apiKey) {
+    throw new Error("Inserisci prima la tua chiave gratuita Gemini nelle Impostazioni (⚙️).");
+  }
+  const model = (state.model || "gemini-2.5-flash").trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const body = {
+    contents: [{ parts: [{ text: promptText }] }],
+    generationConfig: expectJson
+      ? { responseMimeType: "application/json", temperature: 0.7 }
+      : { temperature: 0.7 }
+  };
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || "Errore API Gemini.");
+  const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  if (!txt) throw new Error("Risposta vuota dall'AI.");
+  return txt;
+}
+
+document.getElementById("btnAiCard").addEventListener("click", async () => {
+  const st = document.getElementById("feedStatus");
+  const topicChoice = currentTopic === "all"
+    ? ["tv", "music", "travel"][Math.floor(Math.random() * 3)]
+    : currentTopic;
+  const labelMap = { tv: "Serie TV", music: "Musica", travel: "Viaggi" };
+  st.textContent = "Sto creando una micro-card su misura...";
+  try {
+    const prompt = `Sei un tutor di inglese moderno per una ragazza italiana di 22 anni (livello B1 che punta al C1).
+Crea UNA micro-card social in stile feed sul tema "${labelMap[topicChoice]}".
+Rispondi SOLO con JSON valido con questa struttura esatta:
+{
+  "topic": "${topicChoice}",
+  "label": "${labelMap[topicChoice]}",
+  "level": "B2 → C1",
+  "story": "Breve frase/micro-storia naturale in inglese (max 28 parole)",
+  "question": "Domanda breve in italiano su un idiom, phrasal verb o espressione C1",
+  "options": ["risposta corretta", "distrattore 1", "distrattore 2"],
+  "correct": 0,
+  "explanation": "Spiegazione breve e simpatica in italiano (max 25 parole)",
+  "c1Upgrade": "Una frase di esempio naturale di livello C1 sullo stesso tema"
+}
+Mescola pure l'ordine delle opzioni aggiornando l'indice 'correct'.`;
+    const raw = await callGemini(prompt, true);
+    const parsed = JSON.parse(raw);
+    if (!parsed.story || !Array.isArray(parsed.options)) throw new Error("Formato non valido.");
+    state.cards.unshift(parsed);
+    currentCardIndex = 0;
+    if (currentTopic !== "all" && currentTopic !== parsed.topic) {
+      currentTopic = parsed.topic;
+    }
+    saveState();
+    renderCurrentCard();
+    st.textContent = "✨ Nuova card generata!";
+  } catch (e) {
+    st.textContent = "⚠️ " + e.message;
+  }
+});
+
+// --- LEVEL UP C1 ---
+document.getElementById("btnLevelUp").addEventListener("click", async () => {
+  const input = document.getElementById("b1Input").value.trim();
+  const st = document.getElementById("levelupStatus");
+  const out = document.getElementById("levelupOutput");
+  if (!input) { st.textContent = "Scrivi prima una frase in inglese."; return; }
+  st.textContent = "Analisi in corso...";
+  out.classList.remove("show");
+  try {
+    const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1→C1, interessi: serie TV, musica, viaggi).
+Frase originale dell'utente: "${input}"
+Rispondi SOLO in JSON valido:
+{
+  "correctedB2": "Versione corretta e pulita",
+  "c1Natural": "Versione super naturale da madrelingua 22enne / livello C1",
+  "tips": ["Spunto 1 in italiano breve", "Spunto 2 in italiano breve"]
+}`;
+    const res = JSON.parse(await callGemini(prompt, true));
+    out.innerHTML = `
+      <strong>Versione pulita (B2):</strong><br/>${esc(res.correctedB2)}
+      <div class="c1-box"><strong>🚀 C1 Upgrade:</strong><br/>${esc(res.c1Natural)}</div>
+      <div style="margin-top:10px;">
+        <strong>2 consigli rapidi:</strong>
+        <ul style="margin:6px 0 0; padding-left:18px;">
+          ${(res.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+    out.classList.add("show");
+    state.logs.unshift({ old: input, new: res.c1Natural, note: (res.tips || [])[0] || "" });
+    markActivity(25);
+    st.textContent = "✅ +25 XP salvati nel Registro!";
+  } catch (e) {
+    st.textContent = "⚠️ " + e.message;
+  }
+});
+
+// --- VOICE ---
+function renderVoicePrompt() {
+  const p = VOICE_PROMPTS[currentVoiceIdx % VOICE_PROMPTS.length];
+  document.getElementById("voicePromptText").textContent = p.text;
+}
+document.getElementById("btnNewVoicePrompt").addEventListener("click", () => {
+  currentVoiceIdx++;
+  renderVoicePrompt();
+});
+document.getElementById("btnReadPrompt").addEventListener("click", () => {
+  speakText(document.getElementById("voicePromptText").textContent);
+});
+document.getElementById("btnRecord").addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const st = document.getElementById("voiceStatus");
+  const btn = document.getElementById("btnRecord");
+  if (!SR) {
+    st.textContent = "Il browser non supporta il microfono diretto. Puoi scrivere la risposta qui sotto.";
+    return;
+  }
+  if (isRecording && recognition) {
+    recognition.stop();
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = state.accent || "en-GB";
+  recognition.interimResults = true;
+  recognition.continuous = true;
+  isRecording = true;
+  btn.classList.add("recording");
+  btn.textContent = "⏹️ Tocca per fermare";
+  st.textContent = `Ti ascolto (${recognition.lang})... parla in inglese!`;
+  const field = document.getElementById("voiceTranscript");
+  let finalTxt = "";
+  recognition.onresult = (ev) => {
+    let interim = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript + " ";
+      else interim += ev.results[i][0].transcript;
+    }
+    field.value = (finalTxt + interim).trim();
+  };
+  recognition.onerror = (ev) => { st.textContent = "Microfono: " + ev.error; };
+  recognition.onend = () => {
+    isRecording = false;
+    btn.classList.remove("recording");
+    btn.textContent = "🎙️ Tocca per parlare";
+    st.textContent = "Trascrizione pronta! Ora premi Analizza.";
+  };
+  recognition.start();
+});
+
+document.getElementById("btnAnalyzeVoice").addEventListener("click", async () => {
+  const txt = document.getElementById("voiceTranscript").value.trim();
+  const st = document.getElementById("voiceStatus");
+  const fb = document.getElementById("voiceFeedback");
+  if (!txt) { st.textContent = "Registra o scrivi prima una risposta."; return; }
+  st.textContent = "Valutazione risposta...";
+  fb.classList.remove("show");
+  try {
+    const prompt = `Valuta questa risposta parlata in inglese di una ragazza di 22 anni (target B1→C1).
+Sfida: "${document.getElementById("voicePromptText").textContent}"
+Risposta: "${txt}"
+Rispondi SOLO in JSON valido:
+{
+  "praise": "Breve complimento incoraggiante in italiano",
+  "c1Version": "Come lo direbbe una madrelingua C1 in modo naturale",
+  "tip1": "Un solo consiglio grammaticale/lessicale chiaro in italiano"
+}`;
+    const res = JSON.parse(await callGemini(prompt, true));
+    fb.innerHTML = `
+      <strong>👏 ${esc(res.praise)}</strong>
+      <div class="c1-box"><strong>Versione C1:</strong> ${esc(res.c1Version)}</div>
+      <div style="margin-top:8px;"><strong>Tip:</strong> ${esc(res.tip1)}</div>
+    `;
+    fb.classList.add("show");
+    state.logs.unshift({ old: txt, new: res.c1Version, note: "Voice challenge" });
+    markActivity(30);
+    st.textContent = "✅ +30 XP per la sfida vocale!";
+  } catch (e) {
+    st.textContent = "⚠️ " + e.message;
+  }
+});
+
+// Topic chips
+document.querySelectorAll("#topicChips .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#topicChips .chip").forEach(x => x.classList.remove("active"));
+    ch.classList.add("active");
+    currentTopic = ch.dataset.topic;
+    currentCardIndex = 0;
+    renderCurrentCard();
+  });
+});
+
+document.getElementById("btnNextCard").addEventListener("click", () => {
+  currentCardIndex++;
+  renderCurrentCard();
+});
+
+// Clear logs
+document.getElementById("btnClearLog").addEventListener("click", () => {
+  state.logs = [];
+  reviewIndex = 0;
+  saveState();
+});
+
+// Settings modal
+const modal = document.getElementById("settingsModal");
+document.getElementById("openSettings").addEventListener("click", () => {
+  document.getElementById("accentSelect").value = state.accent || "en-GB";
+  document.getElementById("apiKeyInput").value = state.apiKey || "";
+  document.getElementById("modelInput").value = state.model || "gemini-2.5-flash";
+  document.getElementById("settingsStatus").textContent = "";
+  modal.classList.add("open");
+});
+document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.remove("open"));
+document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  state.accent = document.getElementById("accentSelect").value || "en-GB";
+  state.apiKey = document.getElementById("apiKeyInput").value.trim();
+  state.model = document.getElementById("modelInput").value.trim() || "gemini-2.5-flash";
+  saveState();
+  renderCurrentCard();
+  document.getElementById("settingsStatus").textContent = "✅ Salvato in locale sul dispositivo.";
+});
+
+// Export / Import
+document.getElementById("btnExport").addEventListener("click", () => {
+  const safe = { ...state, apiKey: "" };
+  const blob = new Blob([JSON.stringify(safe, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "uplevel-english-backup.json";
+  a.click();
+});
+document.getElementById("btnImport").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imp = JSON.parse(reader.result);
+      state = { ...state, ...imp, apiKey: state.apiKey };
+      saveState();
+      renderCurrentCard();
+      renderVideos();
+      renderCurrentExam();
+      document.getElementById("settingsStatus").textContent = "✅ Backup importato!";
+    } catch {
+      document.getElementById("settingsStatus").textContent = "⚠️ File non valido.";
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Init
+updateHeaderAndProgress();
+renderCurrentCard();
+renderVideos();
+renderCurrentExam();
+renderVoicePrompt();
+</script>
+</body>
+</html>

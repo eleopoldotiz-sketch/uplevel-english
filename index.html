@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#07080f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <title>UpLevel English v2.5 • B1 → C1</title>
+  <title>UpLevel English v3.0 • B1 → C1</title>
   <style>
     :root {
       --bg: #07080f;
       --surface: rgba(18, 22, 36, 0.78);
       --surface-solid: #121624;
-      --surface-2: rgba(29, 35, 56, 0.85);
+      --surface-2: rgba(29, 35, 56, 0.86);
       --border: rgba(148, 163, 184, 0.14);
       --text: #f4f7ff;
       --muted: #94a3b8;
@@ -48,6 +48,7 @@
       color: var(--text);
       font-family: var(--font-body);
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .app {
@@ -56,7 +57,38 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 92px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    /* FLOATING TOASTS */
+    .toast-wrap {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%; transform: translateX(-50%);
+      z-index: 120; display: flex; flex-direction: column; gap: 8px;
+      width: calc(100% - 32px); max-width: 420px; pointer-events: none;
+    }
+    .toast {
+      background: rgba(15, 20, 34, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff; padding: 10px 15px; border-radius: 99px;
+      font-family: var(--font-head); font-size: 13px; font-weight: 600;
+      text-align: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      animation: toastIn .26s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+    .toast.ok { border-color: rgba(16, 185, 129, 0.6); color: #a7f3d0; }
+    .toast.err { border-color: rgba(244, 63, 94, 0.6); color: #fecdd3; }
+    .toast.info { border-color: rgba(34, 211, 238, 0.55); color: #a5f3fc; }
+    .toast.out { animation: toastOut .22s ease forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-16px) scale(.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-12px) scale(.95); }
     }
 
     /* HEADER */
@@ -66,7 +98,7 @@
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
       display: flex; align-items: center; justify-content: space-between;
     }
     .brand {
@@ -143,6 +175,10 @@
       background: linear-gradient(90deg, var(--neon-violet), var(--neon-pink), var(--neon-cyan));
       transition: width .35s ease;
     }
+    .swipe-hint {
+      text-align: center; font-size: 11px; color: var(--muted);
+      opacity: 0.72; margin: -4px 0 10px; font-weight: 500;
+    }
 
     /* CARDS WITH THEME GLOW */
     .card {
@@ -156,8 +192,9 @@
       margin-bottom: 14px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       overflow: hidden;
-      transition: border-color .25s ease, box-shadow .25s ease;
+      transition: border-color .25s ease, box-shadow .25s ease, transform .22s ease;
     }
+    .card.swipeable { touch-action: pan-y; user-select: none; will-change: transform; }
     .card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--neon-violet), var(--neon-cyan));
@@ -168,6 +205,20 @@
     .card.theme-travel::before { background: linear-gradient(90deg, var(--neon-cyan), #38bdf8); }
     .card.theme-ted::before { background: linear-gradient(90deg, var(--neon-red), var(--neon-amber)); }
     .card.theme-exam::before { background: linear-gradient(90deg, var(--neon-amber), #fb7185); }
+
+    /* SKELETON SHIMMER */
+    .skel-line {
+      height: 14px; border-radius: 8px; margin-bottom: 10px;
+      background: linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.05) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+    .skel-line.tall { height: 42px; border-radius: 14px; }
+    .skel-line.short { width: 58%; }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     /* ANSWER ANIMATIONS */
     .card.anim-correct {
@@ -258,9 +309,7 @@
     }
 
     /* LEVEL UP BEFORE / AFTER */
-    .compare-box {
-      display: grid; gap: 10px; margin-top: 10px;
-    }
+    .compare-box { display: grid; gap: 10px; margin-top: 10px; }
     .cmp-card {
       padding: 12px; border-radius: 14px;
       border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
@@ -276,6 +325,58 @@
     }
     .cmp-card.c1-after .cmp-label { color: #67e8f9; }
     .cmp-text { font-size: 14.5px; line-height: 1.45; }
+
+    /* VOICE WAVEFORM */
+    .waveform {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; height: 28px; margin: 4px 0 10px;
+      opacity: 0; transform: scaleY(.6); transition: .22s ease;
+    }
+    .waveform.active { opacity: 1; transform: scaleY(1); }
+    .waveform span {
+      width: 5px; height: 8px; border-radius: 99px;
+      background: linear-gradient(180deg, var(--neon-cyan), var(--neon-pink));
+    }
+    .waveform.active span { animation: waveBar .75s ease-in-out infinite; }
+    .waveform.active span:nth-child(2) { animation-delay: .1s; }
+    .waveform.active span:nth-child(3) { animation-delay: .22s; }
+    .waveform.active span:nth-child(4) { animation-delay: .34s; }
+    .waveform.active span:nth-child(5) { animation-delay: .18s; }
+    .waveform.active span:nth-child(6) { animation-delay: .06s; }
+    .waveform.active span:nth-child(7) { animation-delay: .28s; }
+    @keyframes waveBar {
+      0%, 100% { height: 7px; opacity: .55; }
+      50% { height: 26px; opacity: 1; }
+    }
+
+    /* DAILY GOAL RING & WEEK DOTS */
+    .goal-row { display: flex; align-items: center; gap: 16px; }
+    .ring-box { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
+    .ring-box svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+    .ring-center {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: var(--font-head); font-size: 13px; font-weight: 700;
+    }
+    .week-dots {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 6px; margin-top: 12px;
+    }
+    .day-pill {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      font-family: var(--font-head); font-size: 10.5px; color: var(--muted); font-weight: 600;
+    }
+    .day-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 11px;
+    }
+    .day-pill.done .day-dot {
+      background: linear-gradient(135deg, var(--neon-violet), var(--neon-cyan));
+      border-color: transparent; color: #07080f; font-weight: 800;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+    }
+    .day-pill.today .day-dot { border-color: var(--neon-cyan); }
 
     /* VIDEO */
     .video-wrap {
@@ -301,7 +402,6 @@
     }
     .notes-box.open { display: block; animation: screenIn .18s ease; }
     .notes-box textarea { min-height: 78px; font-size: 13px; background: rgba(7, 8, 15, 0.7); margin-top: 6px; }
-    .notes-saved { font-size: 11.5px; color: var(--ok); margin-top: 6px; min-height: 15px; }
 
     /* REVIEW */
     .review-box {
@@ -369,9 +469,9 @@
 
     /* FLOATING SVG BOTTOM NAV */
     nav {
-      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
       width: calc(100% - 20px); max-width: 460px; z-index: 25;
-      background: rgba(12, 15, 26, 0.86);
+      background: rgba(12, 15, 26, 0.88);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -394,7 +494,7 @@
     }
     nav button.active svg { filter: drop-shadow(0 0 8px rgba(34, 211, 238, .7)); }
 
-    /* MODAL */
+    /* MODAL BOTTOM SHEET */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0, 0, 0, .72);
       backdrop-filter: blur(4px); z-index: 50;
@@ -403,18 +503,30 @@
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%; max-width: 480px; background: var(--surface-solid);
-      border-top: 1px solid var(--border); border-radius: 24px 24px 0 0;
-      padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto;
+      border-top: 1px solid var(--border); border-radius: 26px 26px 0 0;
+      padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+      max-height: 85vh; overflow-y: auto;
+      animation: sheetUp .24s cubic-bezier(.22, 1, .36, 1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(36px); opacity: .6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 42px; height: 4px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 14px;
     }
     .modal h3 { font-family: var(--font-head); margin: 0 0 8px; }
     .hint { font-size: 12px; color: var(--muted); line-height: 1.48; margin: 6px 0 12px; }
     .empty { text-align: center; color: var(--muted); padding: 20px 12px; font-size: 13.5px; }
-    .status-msg { font-size: 12.5px; color: var(--neon-cyan); margin-top: 8px; min-height: 18px; font-weight: 500; }
     .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; }
   </style>
 </head>
 <body>
+<div class="toast-wrap" id="toastWrap"></div>
+
 <div class="app">
   <header>
     <div class="brand">
@@ -451,12 +563,12 @@
       </div>
 
       <div id="feedCardContainer"></div>
+      <div class="swipe-hint">Trascina la card a sinistra o destra per cambiare</div>
 
       <div class="btn-row">
         <button class="btn secondary" id="btnNextCard">Prossima →</button>
         <button class="btn" id="btnAiCard">✨ Genera AI</button>
       </div>
-      <div class="status-msg" id="feedStatus"></div>
     </section>
 
     <!-- SCREEN 2: VIDEO -->
@@ -478,7 +590,6 @@
           <option value="ted">TED Talk</option>
         </select>
         <button class="btn" id="btnAddVideo">+ Aggiungi alla playlist</button>
-        <div class="status-msg" id="videoStatus"></div>
       </div>
 
       <div class="card theme-travel">
@@ -523,7 +634,6 @@
         <button class="btn secondary" id="btnNextExam">Prossimo →</button>
         <button class="btn" id="btnAiExam">✨ Nuova AI</button>
       </div>
-      <div class="status-msg" id="examStatus"></div>
     </section>
 
     <!-- SCREEN 4: LEVEL UP C1 -->
@@ -540,7 +650,6 @@
         <div class="btn-row">
           <button class="btn" id="btnLevelUp">Level Up to C1</button>
         </div>
-        <div class="status-msg" id="levelupStatus"></div>
         <div class="feedback" id="levelupOutput"></div>
       </div>
     </section>
@@ -557,8 +666,10 @@
           <button class="btn secondary small" id="btnReadPrompt">Ascolta</button>
           <button class="btn secondary small" id="btnNewVoicePrompt">Cambia sfida</button>
         </div>
+        <div class="waveform" id="voiceWave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
         <button class="btn" id="btnRecord">Tocca per parlare</button>
-        <div class="status-msg" id="voiceStatus"></div>
         <div style="margin-top:12px;">
           <textarea id="voiceTranscript" placeholder="Qui comparirà la tua risposta vocale (puoi anche scriverla a mano)..."></textarea>
         </div>
@@ -579,11 +690,30 @@
 
       <div class="card theme-tv">
         <div class="card-top">
-          <span class="tag">Roadmap B1 → C1</span>
-          <span class="card-lvl" id="progressRank">B1 Solid</span>
+          <span class="tag">Obiettivo di oggi</span>
+          <span class="card-lvl" id="dailyLabel">0 / 100 XP</span>
         </div>
-        <div class="bar-wrap"><div class="bar-fill" id="progressBar"></div></div>
-        <div class="hint" style="margin-bottom:0;" id="progressHint">0 / 1000 XP verso la fascia C1</div>
+        <div class="goal-row">
+          <div class="ring-box">
+            <svg viewBox="0 0 80 80">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#8b5cf6" />
+                  <stop offset="100%" stop-color="#22d3ee" />
+                </linearGradient>
+              </defs>
+              <circle cx="40" cy="40" r="33" stroke="rgba(255,255,255,0.09)" stroke-width="8" fill="none"></circle>
+              <circle id="goalRingCircle" cx="40" cy="40" r="33" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="207.3" stroke-dashoffset="207.3" style="transition:stroke-dashoffset .45s ease;"></circle>
+            </svg>
+            <div class="ring-center" id="goalRingPct">0%</div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-family:var(--font-head); font-weight:700; font-size:15px;" id="progressRank">B1 Solid</div>
+            <div class="bar-wrap"><div class="bar-fill" id="progressBar"></div></div>
+            <div class="hint" style="margin:2px 0 0;" id="progressHint">0 / 1000 XP verso la fascia C1</div>
+          </div>
+        </div>
+        <div class="week-dots" id="weekDots"></div>
       </div>
 
       <div class="card theme-travel">
@@ -628,9 +758,10 @@
   </nav>
 </div>
 
-<!-- SETTINGS MODAL -->
+<!-- SETTINGS BOTTOM SHEET -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <h3>Impostazioni (Zero Costi)</h3>
     <p class="hint">
       La chiave API di <strong>Google AI Studio (Gemini gratuito)</strong> viene salvata <strong>solo sul tuo telefono</strong>. Senza chiave puoi comunque usare tutte le card, i video e i test C1 precaricati.
@@ -659,100 +790,64 @@
       <button class="btn secondary small" id="btnImport" style="flex:1;">Importa JSON</button>
       <input type="file" id="importFile" accept=".json" style="display:none;" />
     </div>
-    <div class="status-msg" id="settingsStatus"></div>
   </div>
 </div>
 
 <script>
 const STORAGE_KEY = "uplevel_en_state_v1";
+const DAILY_GOAL_XP = 100;
 
 const STARTER_CARDS = [
   {
-    topic: "tv",
-    label: "Serie TV",
-    level: "B2 → C1",
+    topic: "tv", label: "Serie TV", level: "B2 → C1",
     story: "I tried to watch just one episode before bed, but the finale left me completely hooked. Now I can't stop thinking about that plot twist.",
     question: "Come diresti in inglese naturale C1 'sono rimasta incollata allo schermo tutta la notte'?",
-    options: [
-      "I binge-watched the whole season in one sitting.",
-      "I looked the whole season in one night.",
-      "I was attached on the TV all the season."
-    ],
+    options: ["I binge-watched the whole season in one sitting.", "I looked the whole season in one night.", "I was attached on the TV all the season."],
     correct: 0,
     explanation: "'To binge-watch' è il verbo perfetto per guardare più episodi di fila; 'in one sitting' aggiunge la sfumatura naturale C1 ('tutto d'un fiato').",
     c1Upgrade: "I ended up binge-watching the entire season in one sitting—the cliffhanger was too compelling to ignore."
   },
   {
-    topic: "music",
-    label: "Musica",
-    level: "B2 → C1",
+    topic: "music", label: "Musica", level: "B2 → C1",
     story: "Her new album grew on me after the third listen. At first it felt repetitive, but the lyrics hit way harder live.",
     question: "Cosa significa l'espressione 'grew on me' in questa frase?",
-    options: [
-      "Mi è piaciuto sempre di più col tempo.",
-      "È diventato troppo lungo da ascoltare.",
-      "Ha smesso subito di piacermi."
-    ],
+    options: ["Mi è piaciuto sempre di più col tempo.", "È diventato troppo lungo da ascoltare.", "Ha smesso subito di piacermi."],
     correct: 0,
     explanation: "Se una canzone o una persona 'grows on you', all'inizio non ti convince del tutto ma poi ti conquista.",
     c1Upgrade: "It's a bit of a slow burn, but the album really grew on me—especially the raw vocals on the acoustic track."
   },
   {
-    topic: "travel",
-    label: "Viaggi",
-    level: "B2 → C1",
+    topic: "travel", label: "Viaggi", level: "B2 → C1",
     story: "We skipped the main tourist traps and wandered down a quiet alley where we stumbled upon an amazing little café.",
     question: "Quale verbo sostituisce in modo più naturale 'trovare per caso'?",
-    options: [
-      "stumble upon",
-      "fall inside",
-      "meet by accident"
-    ],
+    options: ["stumble upon", "fall inside", "meet by accident"],
     correct: 0,
     explanation: "'To stumble upon' è uno dei phrasal verb più eleganti da usare nei racconti di viaggio (livello B2/C1).",
     c1Upgrade: "Veering off the beaten path paid off—we stumbled upon a hidden gem tucked away from the crowds."
   },
   {
-    topic: "tv",
-    label: "Serie TV",
-    level: "B2 → C1",
+    topic: "tv", label: "Serie TV", level: "B2 → C1",
     story: "Honestly, the sequel didn't live up to the hype. Great cinematography, sure, but the storyline felt painfully predictable.",
     question: "Cosa significa 'live up to the hype'?",
-    options: [
-      "Essere all'altezza delle aspettative.",
-      "Superare il budget di produzione.",
-      "Uscire in ritardo rispetto al previsto."
-    ],
+    options: ["Essere all'altezza delle aspettative.", "Superare il budget di produzione.", "Uscire in ritardo rispetto al previsto."],
     correct: 0,
     explanation: "Espressione chiave per recensire serie, film, concerti e ristoranti senza ripetere sempre 'meet expectations'.",
     c1Upgrade: "As much as I wanted to love it, the second season simply failed to live up to the hype."
   },
   {
-    topic: "music",
-    label: "Musica",
-    level: "B2 → C1",
+    topic: "music", label: "Musica", level: "B2 → C1",
     story: "I've had that chorus stuck in my head since the festival. It's such an earworm!",
     question: "Se chiami una canzone 'an earworm', intendi che:",
-    options: [
-      "È così orecchiabile che non ti esce più dalla testa.",
-      "È un brano triste e molto lento.",
-      "È una canzone ascoltata pochissimo."
-    ],
+    options: ["È così orecchiabile che non ti esce più dalla testa.", "È un brano triste e molto lento.", "È una canzone ascoltata pochissimo."],
     correct: 0,
     explanation: "Slang naturale perfetto per descrivere un ritornello che continui a canticchiare senza volerlo.",
     c1Upgrade: "That track is an absolute earworm—the synth hook has been living rent-free in my head all week."
   },
   {
-    topic: "travel",
-    label: "Viaggi",
-    level: "B2 → C1",
+    topic: "travel", label: "Viaggi", level: "B2 → C1",
     story: "We packed light, booked a last-minute flight, and played it by ear once we landed in Lisbon.",
     question: "Cosa significa 'play it by ear' in viaggio?",
-    options: [
-      "Improvvisare e decidere sul momento.",
-      "Ascoltare la radio locale per orientarsi.",
-      "Prenotare ogni singola tappa in anticipo."
-    ],
+    options: ["Improvvisare e decidere sul momento.", "Ascoltare la radio locale per orientarsi.", "Prenotare ogni singola tappa in anticipo."],
     correct: 0,
     explanation: "Idiom molto usato tra giovani madrelingua quando si viaggia senza un itinerario rigido.",
     c1Upgrade: "Rather than sticking to a rigid itinerary, we decided to play it by ear and just soak up the vibe."
@@ -761,75 +856,59 @@ const STARTER_CARDS = [
 
 const STARTER_EXAMS = [
   {
-    type: "cloze",
-    standard: "Cambridge C1 • Part 1",
+    type: "cloze", standard: "Cambridge C1 • Part 1",
     instruction: "Scegli l'unica opzione che forma la collocation corretta.",
     prompt: "The director was widely praised for ______ justice to the original novel in the TV adaptation.",
-    options: ["doing", "making", "giving", "paying"],
-    correct: 0,
+    options: ["doing", "making", "giving", "paying"], correct: 0,
     explanation: "La collocation fissa è 'to do justice to something' (rendere giustizia a qualcosa). 'Pay' si usa con 'attention/tribute'."
   },
   {
-    type: "cloze",
-    standard: "IELTS / Cambridge C1",
+    type: "cloze", standard: "IELTS / Cambridge C1",
     instruction: "Scegli la parola più adatta al registro formale/C1.",
     prompt: "Despite the torrential rain, the open-air festival went ahead as planned, ______ the organizers' expectations.",
-    options: ["exceeding", "passing", "overcoming", "winning"],
-    correct: 0,
+    options: ["exceeding", "passing", "overcoming", "winning"], correct: 0,
     explanation: "'To exceed expectations' è la collocation standard di livello C1 per dire 'superare le aspettative'."
   },
   {
-    type: "open",
-    standard: "Cambridge C1 • Part 2",
+    type: "open", standard: "Cambridge C1 • Part 2",
     instruction: "Scrivi UNA sola parola che completi correttamente la frase.",
     prompt: "Not ______ did the band sell out the arena, but they also broke the streaming record overnight.",
     answer: "only",
     explanation: "Costruzione inversa tipica del C1: 'Not only + verbo ausiliare + soggetto ..., but also ...'."
   },
   {
-    type: "open",
-    standard: "Cambridge C1 • Part 2",
+    type: "open", standard: "Cambridge C1 • Part 2",
     instruction: "Scrivi UNA sola parola che completi correttamente la frase.",
     prompt: "Little ______ we know that the final episode would end on such a shocking cliffhanger.",
     answer: "did",
     explanation: "Con l'avverbio negativo 'Little' a inizio frase si usa l'inversione soggetto-ausiliare al passato: 'Little did we know'."
   },
   {
-    type: "wordform",
-    standard: "Cambridge C1 • Part 3",
+    type: "wordform", standard: "Cambridge C1 • Part 3",
     instruction: "Trasforma la parola tra parentesi per adattarla al contesto.",
     prompt: "Backpacking across Iceland turned out to be an ______ experience that changed how I travel.",
-    keyword: "FORGET",
-    answer: "unforgettable",
+    keyword: "FORGET", answer: "unforgettable",
     explanation: "Prefisso negativo 'un-' + radice + suffisso '-able': 'unforgettable' (indimenticabile)."
   },
   {
-    type: "wordform",
-    standard: "Cambridge C1 • Part 3",
+    type: "wordform", standard: "Cambridge C1 • Part 3",
     instruction: "Trasforma la parola tra parentesi per adattarla al contesto.",
     prompt: "The plot was so ______ that everyone guessed the killer in the very first scene.",
-    keyword: "PREDICT",
-    answer: "predictable",
+    keyword: "PREDICT", answer: "predictable",
     explanation: "Serve un aggettivo con suffisso '-able': 'predictable' (prevedibile)."
   },
   {
-    type: "transform",
-    standard: "Cambridge C1 • Part 4",
+    type: "transform", standard: "Cambridge C1 • Part 4",
     instruction: "Riscrivi la frase usando la parola in maiuscolo (da 3 a 6 parole), senza cambiarla.",
     prompt: "Original: I'm sure you didn't see Sarah at the concert because she's in Madrid.\n\nYou ____________________ Sarah at the concert because she's in Madrid.",
-    keyword: "HAVE",
-    answer: "can't have seen",
-    altAnswers: ["cannot have seen", "couldn't have seen"],
+    keyword: "HAVE", answer: "can't have seen", altAnswers: ["cannot have seen", "couldn't have seen"],
     explanation: "Deduzione negativa al passato in inglese C1: 'can't / couldn't + have + participio passato'."
   },
   {
-    type: "transform",
-    standard: "Cambridge C1 • Part 4",
+    type: "transform", standard: "Cambridge C1 • Part 4",
     instruction: "Riscrivi la frase usando la parola in maiuscolo (da 3 a 6 parole), senza cambiarla.",
     prompt: "Original: People say this indie series is the best show of the decade.\n\nThis indie series ____________________ the best show of the decade.",
-    keyword: "SAID",
-    answer: "is said to be",
-    altAnswers: ["is said to have been"],
+    keyword: "SAID", answer: "is said to be", altAnswers: ["is said to have been"],
     explanation: "Passivo impersonale molto richiesto nel Cambridge C1: 'Subject + is said to be...'."
   }
 ];
@@ -843,16 +922,10 @@ const VOICE_PROMPTS = [
 ];
 
 const defaultState = {
-  xp: 0,
-  streak: 0,
-  lastActive: null,
-  apiKey: "",
-  model: "gemini-2.5-flash",
-  accent: "en-GB",
-  logs: [],
-  cards: [...STARTER_CARDS],
-  exams: [...STARTER_EXAMS],
-  videos: []
+  xp: 0, streak: 0, lastActive: null,
+  dailyDate: null, dailyXp: 0, activeDays: [],
+  apiKey: "", model: "gemini-2.5-flash", accent: "en-GB",
+  logs: [], cards: [...STARTER_CARDS], exams: [...STARTER_EXAMS], videos: []
 };
 
 let state = loadState();
@@ -872,12 +945,12 @@ function loadState() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (!saved) return { ...defaultState };
     return {
-      ...defaultState,
-      ...saved,
+      ...defaultState, ...saved,
       accent: saved.accent === "en-US" ? "en-US" : "en-GB",
       cards: saved.cards?.length ? saved.cards : [...STARTER_CARDS],
       exams: saved.exams?.length ? saved.exams : [...STARTER_EXAMS],
-      videos: Array.isArray(saved.videos) ? saved.videos : []
+      videos: Array.isArray(saved.videos) ? saved.videos : [],
+      activeDays: Array.isArray(saved.activeDays) ? saved.activeDays : []
     };
   } catch {
     return { ...defaultState };
@@ -889,18 +962,53 @@ function saveState() {
   updateHeaderAndProgress();
 }
 
+function showToast(msg, type = "info") {
+  const wrap = document.getElementById("toastWrap");
+  const t = document.createElement("div");
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(() => {
+    t.classList.add("out");
+    setTimeout(() => t.remove(), 230);
+  }, 2100);
+}
+
+function haptic(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {}
+}
+
+function todayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 function markActivity(xpAdd) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayKey();
   if (state.lastActive !== today) {
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const yestDate = new Date(Date.now() - 86400000);
+    const yesterday = `${yestDate.getFullYear()}-${String(yestDate.getMonth() + 1).padStart(2, "0")}-${String(yestDate.getDate()).padStart(2, "0")}`;
     state.streak = (state.lastActive === yesterday) ? state.streak + 1 : 1;
     state.lastActive = today;
+  }
+  if (state.dailyDate !== today) {
+    state.dailyDate = today;
+    state.dailyXp = 0;
+  }
+  state.dailyXp += xpAdd;
+  if (!state.activeDays.includes(today)) {
+    state.activeDays.push(today);
+    if (state.activeDays.length > 60) state.activeDays = state.activeDays.slice(-60);
   }
   state.xp += xpAdd;
   saveState();
 }
 
 function burstSparks(el) {
+  if (!el) return;
   const rect = el.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
@@ -928,8 +1036,33 @@ function getRank(xp) {
   return { label: "C1 Ready", desc: "C1 Natural" };
 }
 
+function renderWeekDots() {
+  const box = document.getElementById("weekDots");
+  const letters = ["L", "M", "M", "G", "V", "S", "D"];
+  const now = new Date();
+  const jsDay = now.getDay();
+  const mondayOffset = (jsDay + 6) % 7;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
+  const tKey = todayKey();
+  box.innerHTML = letters.map((lbl, i) => {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const done = state.activeDays.includes(key);
+    const isToday = key === tKey;
+    return `<div class="day-pill ${done ? "done" : ""} ${isToday ? "today" : ""}">
+      <div class="day-dot">${done ? "✓" : ""}</div>
+      <span>${lbl}</span>
+    </div>`;
+  }).join("");
+}
+
 function updateHeaderAndProgress() {
   const r = getRank(state.xp);
+  const today = todayKey();
+  const dXp = state.dailyDate === today ? state.dailyXp : 0;
+  const dPct = Math.min(100, Math.round((dXp / DAILY_GOAL_XP) * 100));
+  const circumference = 207.3;
+
   document.getElementById("headerLevel").textContent = r.label;
   document.getElementById("topStreak").textContent = state.streak;
   document.getElementById("topXp").textContent = state.xp;
@@ -938,9 +1071,14 @@ function updateHeaderAndProgress() {
   document.getElementById("kpiUpgrades").textContent = state.logs.length;
   document.getElementById("progressRank").textContent = r.desc;
   document.getElementById("voiceAccentBadge").textContent = state.accent === "en-US" ? "US • en-US" : "UK • en-GB";
+  document.getElementById("dailyLabel").textContent = `${dXp} / ${DAILY_GOAL_XP} XP`;
+  document.getElementById("goalRingPct").textContent = `${dPct}%`;
+  document.getElementById("goalRingCircle").style.strokeDashoffset = String(circumference - (circumference * dPct) / 100);
+
   const pct = Math.min(100, Math.round((state.xp / 1000) * 100));
   document.getElementById("progressBar").style.width = pct + "%";
   document.getElementById("progressHint").textContent = `${state.xp} / 1000 XP verso la fascia C1 (${pct}%)`;
+  renderWeekDots();
   renderReview();
   renderLogs();
 }
@@ -948,48 +1086,49 @@ function updateHeaderAndProgress() {
 function esc(s) {
   return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
-
 function norm(s) {
   return String(s || "").trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ");
 }
-
-function copyText(text, btn) {
+function copyText(text) {
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(text).then(() => {
-      if (!btn) return;
-      const prev = btn.textContent;
-      btn.textContent = "Copiato ✓";
-      setTimeout(() => btn.textContent = prev, 1400);
-    });
+    navigator.clipboard.writeText(text).then(() => showToast("Frase C1 copiata", "ok"));
   }
+}
+
+function skeletonCardHtml() {
+  return `<div class="card">
+    <div class="skel-line short"></div>
+    <div class="skel-line"></div>
+    <div class="skel-line"></div>
+    <div class="skel-line tall" style="margin-top:14px;"></div>
+    <div class="skel-line tall"></div>
+  </div>`;
 }
 
 // --- NAVIGATION ---
 function showScreen(targetId) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(targetId).classList.add("active");
-  document.querySelectorAll("nav button").forEach(b => {
-    b.classList.toggle("active", b.dataset.target === targetId);
-  });
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.target === targetId));
   document.getElementById("openProgressBtn").classList.toggle("active", targetId === "scr-progress");
 }
-
-document.querySelectorAll("nav button").forEach(btn => {
-  btn.addEventListener("click", () => showScreen(btn.dataset.target));
+document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => {
+  haptic(8);
+  showScreen(btn.dataset.target);
+}));
+document.getElementById("openProgressBtn").addEventListener("click", () => {
+  haptic(8);
+  showScreen("scr-progress");
 });
-document.getElementById("openProgressBtn").addEventListener("click", () => showScreen("scr-progress"));
 
-// --- RIPASSA I TUOI ERRORI ---
+// --- RIPASSA ERRORI ---
 function renderReview() {
   const box = document.getElementById("reviewContainer");
-  const counter = document.getElementById("reviewCounter");
-  counter.textContent = `${state.logs.length} ${state.logs.length === 1 ? "voce" : "voci"}`;
-
+  document.getElementById("reviewCounter").textContent = `${state.logs.length} ${state.logs.length === 1 ? "voce" : "voci"}`;
   if (!state.logs.length) {
     box.innerHTML = `<div class="empty">Tutto ripassato!<br/>Quando fai un errore o usi <strong>Level Up</strong>, gli spunti compariranno qui.</div>`;
     return;
   }
-
   const idx = reviewIndex % state.logs.length;
   const item = state.logs[idx];
   box.innerHTML = `
@@ -1005,9 +1144,7 @@ function renderReview() {
           <button class="btn small" id="btnReviewMastered">Imparato (+15 XP)</button>
         </div>
       </div>
-    </div>
-  `;
-
+    </div>`;
   document.getElementById("btnRevealReview").addEventListener("click", () => {
     document.getElementById("reviewAnswerBox").classList.add("show");
   });
@@ -1017,9 +1154,11 @@ function renderReview() {
   });
   document.getElementById("btnReviewMastered").addEventListener("click", (ev) => {
     burstSparks(ev.currentTarget);
+    haptic([12, 30, 18]);
     state.logs.splice(idx, 1);
     if (reviewIndex >= state.logs.length) reviewIndex = 0;
     markActivity(15);
+    showToast("+15 XP • Imparato!", "ok");
   });
 }
 
@@ -1034,15 +1173,12 @@ function renderLogs() {
       <span class="old">${esc(l.old)}</span>
       <span class="new">${esc(l.new)}</span>
       <span class="note">${esc(l.note || "")}</span>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
 
 // --- EXAM SCREEN ---
 function filteredExams() {
-  return currentExamFilter === "all"
-    ? state.exams
-    : state.exams.filter(e => e.type === currentExamFilter);
+  return currentExamFilter === "all" ? state.exams : state.exams.filter(e => e.type === currentExamFilter);
 }
 
 function renderCurrentExam() {
@@ -1065,12 +1201,9 @@ function renderCurrentExam() {
         </div>
         <p class="hint" style="margin-top:0;">${esc(ex.instruction)}</p>
         <p class="story">${formattedPrompt}</p>
-        <div id="examOptsWrap">
-          ${ex.options.map((o, i) => `<button class="opt" data-eidx="${i}">${esc(o)}</button>`).join("")}
-        </div>
+        <div id="examOptsWrap">${ex.options.map((o, i) => `<button class="opt" data-eidx="${i}">${esc(o)}</button>`).join("")}</div>
         <div class="feedback" id="examFeedback"></div>
-      </div>
-    `;
+      </div>`;
     container.querySelectorAll(".opt").forEach(btn => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.eidx);
@@ -1082,14 +1215,18 @@ function renderCurrentExam() {
           btn.classList.add("correct");
           cardEl.classList.add("anim-correct");
           burstSparks(btn);
+          haptic([12, 24, 18]);
           markActivity(30);
+          showToast("+30 XP • Risposta da C1!", "ok");
           fb.innerHTML = `<strong>Risposta da C1! +30 XP</strong><br/>${esc(ex.explanation)}`;
         } else {
           btn.classList.add("wrong");
           all[ex.correct]?.classList.add("correct");
           cardEl.classList.add("anim-wrong");
+          haptic([35, 30, 35]);
           state.logs.unshift({ old: ex.options[idx], new: ex.options[ex.correct], note: ex.standard });
           markActivity(5);
+          showToast("Quasi! +5 XP salvati nel ripasso", "info");
           fb.innerHTML = `<strong>Quasi! Risposta corretta: "${esc(ex.options[ex.correct])}".</strong><br/>${esc(ex.explanation)}`;
         }
         fb.classList.add("show");
@@ -1108,25 +1245,28 @@ function renderCurrentExam() {
         <input type="text" id="examTextInput" placeholder="Scrivi qui la risposta..." style="margin-bottom:10px;" />
         <button class="btn" id="btnCheckExam">Verifica risposta</button>
         <div class="feedback" id="examFeedback"></div>
-      </div>
-    `;
+      </div>`;
     document.getElementById("btnCheckExam").addEventListener("click", (ev) => {
       const val = norm(document.getElementById("examTextInput").value);
       const cardEl = document.getElementById("activeExamCard");
       const fb = document.getElementById("examFeedback");
-      if (!val) return;
+      if (!val) { showToast("Scrivi prima una risposta", "err"); return; }
       cardEl.classList.remove("anim-correct", "anim-wrong");
       void cardEl.offsetWidth;
       const accepted = [norm(ex.answer), ...(ex.altAnswers || []).map(norm)];
       if (accepted.includes(val)) {
         cardEl.classList.add("anim-correct");
         burstSparks(ev.currentTarget);
+        haptic([12, 24, 18]);
         markActivity(35);
+        showToast("+35 XP • Perfetto!", "ok");
         fb.innerHTML = `<strong>Perfetto! +35 XP</strong><br/>Risposta attesa: <strong>${esc(ex.answer)}</strong><div class="c1-box">${esc(ex.explanation)}</div>`;
       } else {
         cardEl.classList.add("anim-wrong");
+        haptic([35, 30, 35]);
         state.logs.unshift({ old: val, new: ex.answer, note: ex.standard });
         markActivity(5);
+        showToast("Salvata negli errori da ripassare", "info");
         fb.innerHTML = `<strong>Risposta attesa: "${esc(ex.answer)}"</strong><div class="c1-box">${esc(ex.explanation)}</div>`;
       }
       fb.classList.add("show");
@@ -1143,19 +1283,13 @@ document.querySelectorAll("#examFilterChips .chip").forEach(ch => {
     renderCurrentExam();
   });
 });
-
-document.getElementById("btnNextExam").addEventListener("click", () => {
-  currentExamIndex++;
-  renderCurrentExam();
-});
-
+document.getElementById("btnNextExam").addEventListener("click", () => { currentExamIndex++; renderCurrentExam(); });
 document.getElementById("btnAiExam").addEventListener("click", async () => {
-  const st = document.getElementById("examStatus");
   const types = ["cloze", "open", "wordform", "transform"];
-  const chosen = currentExamFilter === "all"
-    ? types[Math.floor(Math.random() * types.length)]
-    : currentExamFilter;
-  st.textContent = "Creo un nuovo test stile Cambridge C1...";
+  const chosen = currentExamFilter === "all" ? types[Math.floor(Math.random() * types.length)] : currentExamFilter;
+  const container = document.getElementById("examCardContainer");
+  const prevHtml = container.innerHTML;
+  container.innerHTML = skeletonCardHtml();
   try {
     let prompt = "";
     if (chosen === "cloze") {
@@ -1174,14 +1308,14 @@ document.getElementById("btnAiExam").addEventListener("click", async () => {
     const parsed = JSON.parse(await callGemini(prompt, true));
     state.exams.unshift(parsed);
     currentExamIndex = 0;
-    if (currentExamFilter !== "all" && currentExamFilter !== parsed.type) {
-      currentExamFilter = parsed.type;
-    }
+    if (currentExamFilter !== "all" && currentExamFilter !== parsed.type) currentExamFilter = parsed.type;
     saveState();
     renderCurrentExam();
-    st.textContent = "✨ Nuovo test C1 generato!";
+    showToast("Nuovo test C1 pronto", "ok");
   } catch (e) {
-    st.textContent = "⚠️ " + e.message;
+    container.innerHTML = prevHtml;
+    renderCurrentExam();
+    showToast(e.message, "err");
   }
 });
 
@@ -1200,8 +1334,7 @@ function extractYouTubeId(url) {
 
 function renderVideos() {
   const box = document.getElementById("videoListContainer");
-  const filtered = state.videos
-    .map((v, realIdx) => ({ v, realIdx }))
+  const filtered = state.videos.map((v, realIdx) => ({ v, realIdx }))
     .filter(({ v }) => currentVideoFilter === "all" || v.topic === currentVideoFilter);
 
   if (!state.videos.length) {
@@ -1242,67 +1375,57 @@ function renderVideos() {
           <div class="btn-row" style="margin-top:8px;">
             <button class="btn small secondary" data-save-notes="${i}">Salva appunti</button>
           </div>
-          <div class="notes-saved" id="vnotes-status-${i}"></div>
         </div>
         <div class="feedback ${v.aiPrompt ? "show" : ""}" id="vfb-${i}">${v.aiPrompt || ""}</div>
-      </div>
-    `;
+      </div>`;
   }).join("");
 
-  box.querySelectorAll("[data-del]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.del);
-      openNoteIds.delete(idx);
-      state.videos.splice(idx, 1);
-      saveState();
+  box.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
+    const idx = Number(btn.dataset.del);
+    openNoteIds.delete(idx);
+    state.videos.splice(idx, 1);
+    saveState();
+    renderVideos();
+    showToast("Video rimosso", "info");
+  }));
+
+  box.querySelectorAll("[data-watch]").forEach(btn => btn.addEventListener("click", (ev) => {
+    const idx = Number(btn.dataset.watch);
+    if (!state.videos[idx].watched) {
+      state.videos[idx].watched = true;
+      burstSparks(ev.currentTarget);
+      haptic([12, 20]);
+      markActivity(25);
       renderVideos();
-    });
-  });
+      showToast("+25 XP • Video completato!", "ok");
+    }
+  }));
 
-  box.querySelectorAll("[data-watch]").forEach(btn => {
-    btn.addEventListener("click", (ev) => {
-      const idx = Number(btn.dataset.watch);
-      if (!state.videos[idx].watched) {
-        state.videos[idx].watched = true;
-        burstSparks(ev.currentTarget);
-        markActivity(25);
-        renderVideos();
-      }
-    });
-  });
+  box.querySelectorAll("[data-toggle-notes]").forEach(btn => btn.addEventListener("click", () => {
+    const idx = Number(btn.dataset.toggleNotes);
+    const boxEl = document.getElementById(`vnotes-box-${idx}`);
+    if (openNoteIds.has(idx)) { openNoteIds.delete(idx); boxEl.classList.remove("open"); }
+    else { openNoteIds.add(idx); boxEl.classList.add("open"); }
+  }));
 
-  box.querySelectorAll("[data-toggle-notes]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.toggleNotes);
-      const boxEl = document.getElementById(`vnotes-box-${idx}`);
-      if (openNoteIds.has(idx)) { openNoteIds.delete(idx); boxEl.classList.remove("open"); }
-      else { openNoteIds.add(idx); boxEl.classList.add("open"); }
-    });
-  });
+  box.querySelectorAll("[data-save-notes]").forEach(btn => btn.addEventListener("click", () => {
+    const idx = Number(btn.dataset.saveNotes);
+    const ta = box.querySelector(`[data-notes-input="${idx}"]`);
+    state.videos[idx].notes = ta.value;
+    saveState();
+    const toggleBtn = box.querySelector(`[data-toggle-notes="${idx}"]`);
+    if (toggleBtn) toggleBtn.textContent = `Vocaboli${ta.value.trim() ? " ●" : ""}`;
+    showToast("Appunti salvati sul telefono", "ok");
+  }));
 
-  box.querySelectorAll("[data-save-notes]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.saveNotes);
-      const ta = box.querySelector(`[data-notes-input="${idx}"]`);
-      const st = document.getElementById(`vnotes-status-${idx}`);
-      state.videos[idx].notes = ta.value;
-      saveState();
-      const toggleBtn = box.querySelector(`[data-toggle-notes="${idx}"]`);
-      if (toggleBtn) toggleBtn.textContent = `Vocaboli${ta.value.trim() ? " ●" : ""}`;
-      st.textContent = "Appunti salvati in locale!";
-      setTimeout(() => { st.textContent = ""; }, 2000);
-    });
-  });
-
-  box.querySelectorAll("[data-ai-vid]").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const idx = Number(btn.dataset.aiVid);
-      const v = state.videos[idx];
-      const fb = document.getElementById(`vfb-${idx}`);
-      fb.innerHTML = "Creo una mini-sfida C1...";
-      fb.classList.add("show");
-      try {
-        const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1 → C1).
+  box.querySelectorAll("[data-ai-vid]").forEach(btn => btn.addEventListener("click", async () => {
+    const idx = Number(btn.dataset.aiVid);
+    const v = state.videos[idx];
+    const fb = document.getElementById(`vfb-${idx}`);
+    fb.innerHTML = `<div class="skel-line short"></div><div class="skel-line"></div>`;
+    fb.classList.add("show");
+    try {
+      const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1 → C1).
 Ha appena guardato un video intitolato: "${v.title}" (tema: ${v.topic}).
 Genera una micro-sfida breve in JSON valido:
 {
@@ -1310,38 +1433,35 @@ Genera una micro-sfida breve in JSON valido:
   "keywords": ["parola C1 1", "parola C1 2", "espressione utile 3"],
   "tip": "Breve suggerimento in italiano (max 20 parole)"
 }`;
-        const res = JSON.parse(await callGemini(prompt, true));
-        const html = `
-          <strong>Domanda:</strong> ${esc(res.question)}
-          <div class="c1-box"><strong>Usa queste 3 parole/espressioni:</strong><br/>${(res.keywords || []).map(k => esc(k)).join(" • ")}</div>
-          <div style="margin-top:8px; font-size:12.5px; color:var(--muted);">${esc(res.tip || "")}</div>
-        `;
-        v.aiPrompt = html;
-        fb.innerHTML = html;
-        saveState();
-      } catch (e) {
-        fb.innerHTML = "⚠️ " + esc(e.message);
-      }
-    });
-  });
+      const res = JSON.parse(await callGemini(prompt, true));
+      const html = `
+        <strong>Domanda:</strong> ${esc(res.question)}
+        <div class="c1-box"><strong>Usa queste 3 parole/espressioni:</strong><br/>${(res.keywords || []).map(k => esc(k)).join(" • ")}</div>
+        <div style="margin-top:8px; font-size:12.5px; color:var(--muted);">${esc(res.tip || "")}</div>`;
+      v.aiPrompt = html;
+      fb.innerHTML = html;
+      saveState();
+      showToast("Sfida video pronta", "ok");
+    } catch (e) {
+      fb.classList.remove("show");
+      showToast(e.message, "err");
+    }
+  }));
 }
 
-document.querySelectorAll("#videoFilterChips .chip").forEach(ch => {
-  ch.addEventListener("click", () => {
-    document.querySelectorAll("#videoFilterChips .chip").forEach(x => x.classList.remove("active"));
-    ch.classList.add("active");
-    currentVideoFilter = ch.dataset.vfilter;
-    renderVideos();
-  });
-});
+document.querySelectorAll("#videoFilterChips .chip").forEach(ch => ch.addEventListener("click", () => {
+  document.querySelectorAll("#videoFilterChips .chip").forEach(x => x.classList.remove("active"));
+  ch.classList.add("active");
+  currentVideoFilter = ch.dataset.vfilter;
+  renderVideos();
+}));
 
 document.getElementById("btnAddVideo").addEventListener("click", () => {
   const title = document.getElementById("vidTitle").value.trim() || "Video in inglese";
   const url = document.getElementById("vidUrl").value.trim();
   const topic = document.getElementById("vidTopic").value;
-  const st = document.getElementById("videoStatus");
   if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
-    st.textContent = "Incolla un link valido che inizi con https://";
+    showToast("Incolla un link valido (https://...)", "err");
     return;
   }
   state.videos.unshift({ title, url, topic, watched: false, notes: "", aiPrompt: "" });
@@ -1349,12 +1469,51 @@ document.getElementById("btnAddVideo").addEventListener("click", () => {
   renderVideos();
   document.getElementById("vidTitle").value = "";
   document.getElementById("vidUrl").value = "";
-  st.textContent = "Video aggiunto alla playlist!";
+  showToast("Video aggiunto alla playlist", "ok");
 });
 
-// --- FEED SCREEN ---
+// --- FEED SCREEN WITH SWIPE ---
 function filteredCards() {
   return currentTopic === "all" ? state.cards : state.cards.filter(c => c.topic === currentTopic);
+}
+
+function attachSwipe(cardEl, total) {
+  if (!cardEl || total < 2) return;
+  let startX = 0, curX = 0, dragging = false;
+  cardEl.addEventListener("touchstart", (e) => {
+    if (e.target.closest("button")) return;
+    startX = e.touches[0].clientX;
+    dragging = true;
+    cardEl.style.transition = "none";
+  }, { passive: true });
+  cardEl.addEventListener("touchmove", (e) => {
+    if (!dragging) return;
+    curX = e.touches[0].clientX - startX;
+    if (Math.abs(curX) < 10) return;
+    const rot = Math.max(-9, Math.min(9, curX / 22));
+    cardEl.style.transform = `translateX(${curX}px) rotate(${rot}deg)`;
+    cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(curX) / 420));
+  }, { passive: true });
+  cardEl.addEventListener("touchend", () => {
+    if (!dragging) return;
+    dragging = false;
+    cardEl.style.transition = "transform .24s ease, opacity .24s ease";
+    if (curX < -85) {
+      haptic(8);
+      cardEl.style.transform = "translateX(-110%) rotate(-10deg)";
+      cardEl.style.opacity = "0";
+      setTimeout(() => { currentCardIndex++; renderCurrentCard(); }, 180);
+    } else if (curX > 85) {
+      haptic(8);
+      cardEl.style.transform = "translateX(110%) rotate(10deg)";
+      cardEl.style.opacity = "0";
+      setTimeout(() => { currentCardIndex = (currentCardIndex - 1 + total) % total; renderCurrentCard(); }, 180);
+    } else {
+      cardEl.style.transform = "";
+      cardEl.style.opacity = "1";
+    }
+    curX = 0;
+  });
 }
 
 function renderCurrentCard() {
@@ -1377,7 +1536,7 @@ function renderCurrentCard() {
   const themeCls = `theme-${c.topic || "tv"}`;
   const tagClass = c.topic === "music" ? "music" : (c.topic === "travel" ? "travel" : "");
   container.innerHTML = `
-    <div class="card ${themeCls}" id="activeFeedCard">
+    <div class="card swipeable ${themeCls}" id="activeFeedCard">
       <div class="card-top">
         <span class="tag ${tagClass}">${esc(c.label || c.topic)}</span>
         <span class="card-lvl">${esc(c.level || "B2 → C1")}</span>
@@ -1387,16 +1546,15 @@ function renderCurrentCard() {
         <button class="btn secondary small" onclick="speakText(${JSON.stringify(c.story).replace(/"/g,'&quot;')})">Ascolta (${state.accent === "en-US" ? "US" : "UK"})</button>
       </div>
       <p class="question">${esc(c.question)}</p>
-      <div id="optsWrap">
-        ${c.options.map((o, i) => `<button class="opt" data-idx="${i}">${esc(o)}</button>`).join("")}
-      </div>
+      <div id="optsWrap">${c.options.map((o, i) => `<button class="opt" data-idx="${i}">${esc(o)}</button>`).join("")}</div>
       <div class="feedback" id="cardFeedback"></div>
-    </div>
-  `;
+    </div>`;
+  const cardEl = document.getElementById("activeFeedCard");
+  attachSwipe(cardEl, list.length);
+
   container.querySelectorAll(".opt").forEach(btn => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.idx);
-      const cardEl = document.getElementById("activeFeedCard");
       const all = container.querySelectorAll(".opt");
       all.forEach(b => b.disabled = true);
       const fb = document.getElementById("cardFeedback");
@@ -1404,14 +1562,18 @@ function renderCurrentCard() {
         btn.classList.add("correct");
         cardEl.classList.add("anim-correct");
         burstSparks(btn);
+        haptic([12, 24, 18]);
         markActivity(20);
+        showToast("+20 XP • Perfetto!", "ok");
         fb.innerHTML = `<strong>Perfetto! +20 XP</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
       } else {
         btn.classList.add("wrong");
         all[c.correct]?.classList.add("correct");
         cardEl.classList.add("anim-wrong");
+        haptic([35, 30, 35]);
         state.logs.unshift({ old: c.options[idx], new: c.options[c.correct], note: c.explanation });
         markActivity(5);
+        showToast("+5 XP • Salvato nel ripasso", "info");
         fb.innerHTML = `<strong>Quasi! (+5 XP per il tentativo)</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
       }
       fb.classList.add("show");
@@ -1429,22 +1591,14 @@ function speakText(text) {
 }
 
 async function callGemini(promptText, expectJson = false) {
-  if (!state.apiKey) {
-    throw new Error("Inserisci prima la tua chiave gratuita Gemini nelle Impostazioni.");
-  }
+  if (!state.apiKey) throw new Error("Inserisci la chiave Gemini nelle Impostazioni.");
   const model = (state.model || "gemini-2.5-flash").trim();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
   const body = {
     contents: [{ parts: [{ text: promptText }] }],
-    generationConfig: expectJson
-      ? { responseMimeType: "application/json", temperature: 0.7 }
-      : { temperature: 0.7 }
+    generationConfig: expectJson ? { responseMimeType: "application/json", temperature: 0.7 } : { temperature: 0.7 }
   };
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.message || "Errore API Gemini.");
   const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
@@ -1453,12 +1607,10 @@ async function callGemini(promptText, expectJson = false) {
 }
 
 document.getElementById("btnAiCard").addEventListener("click", async () => {
-  const st = document.getElementById("feedStatus");
-  const topicChoice = currentTopic === "all"
-    ? ["tv", "music", "travel"][Math.floor(Math.random() * 3)]
-    : currentTopic;
+  const topicChoice = currentTopic === "all" ? ["tv", "music", "travel"][Math.floor(Math.random() * 3)] : currentTopic;
   const labelMap = { tv: "Serie TV", music: "Musica", travel: "Viaggi" };
-  st.textContent = "Sto creando una micro-card su misura...";
+  const container = document.getElementById("feedCardContainer");
+  container.innerHTML = skeletonCardHtml();
   try {
     const prompt = `Sei un tutor di inglese moderno per una ragazza italiana di 22 anni (livello B1 che punta al C1).
 Crea UNA micro-card social in stile feed sul tema "${labelMap[topicChoice]}".
@@ -1475,30 +1627,27 @@ Rispondi SOLO con JSON valido con questa struttura esatta:
   "c1Upgrade": "Una frase di esempio naturale di livello C1 sullo stesso tema"
 }
 Mescola pure l'ordine delle opzioni aggiornando l'indice 'correct'.`;
-    const raw = await callGemini(prompt, true);
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(await callGemini(prompt, true));
     if (!parsed.story || !Array.isArray(parsed.options)) throw new Error("Formato non valido.");
     state.cards.unshift(parsed);
     currentCardIndex = 0;
-    if (currentTopic !== "all" && currentTopic !== parsed.topic) {
-      currentTopic = parsed.topic;
-    }
+    if (currentTopic !== "all" && currentTopic !== parsed.topic) currentTopic = parsed.topic;
     saveState();
     renderCurrentCard();
-    st.textContent = "Nuova card generata!";
+    showToast("Nuova card AI pronta", "ok");
   } catch (e) {
-    st.textContent = "⚠️ " + e.message;
+    renderCurrentCard();
+    showToast(e.message, "err");
   }
 });
 
 // --- LEVEL UP C1 ---
 document.getElementById("btnLevelUp").addEventListener("click", async (ev) => {
   const input = document.getElementById("b1Input").value.trim();
-  const st = document.getElementById("levelupStatus");
   const out = document.getElementById("levelupOutput");
-  if (!input) { st.textContent = "Scrivi prima una frase in inglese."; return; }
-  st.textContent = "Analisi in corso...";
-  out.classList.remove("show");
+  if (!input) { showToast("Scrivi prima una frase in inglese", "err"); return; }
+  out.innerHTML = `<div class="skel-line short"></div><div class="skel-line tall"></div><div class="skel-line tall"></div>`;
+  out.classList.add("show");
   try {
     const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1→C1, interessi: serie TV, musica, viaggi).
 Frase originale dell'utente: "${input}"
@@ -1529,17 +1678,17 @@ Rispondi SOLO in JSON valido:
         <ul style="margin:6px 0 0; padding-left:18px; color:var(--muted);">
           ${(res.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}
         </ul>
-      </div>
-    `;
-    out.classList.add("show");
-    document.getElementById("btnCopyC1").addEventListener("click", (e) => copyText(res.c1Natural, e.currentTarget));
+      </div>`;
+    document.getElementById("btnCopyC1").addEventListener("click", () => copyText(res.c1Natural));
     document.getElementById("btnListenC1").addEventListener("click", () => speakText(res.c1Natural));
     burstSparks(ev.currentTarget);
+    haptic([12, 22]);
     state.logs.unshift({ old: input, new: res.c1Natural, note: (res.tips || [])[0] || "" });
     markActivity(25);
-    st.textContent = "+25 XP salvati nel Registro!";
+    showToast("+25 XP • Salvato nel Registro", "ok");
   } catch (e) {
-    st.textContent = "⚠️ " + e.message;
+    out.classList.remove("show");
+    showToast(e.message, "err");
   }
 });
 
@@ -1548,25 +1697,18 @@ function renderVoicePrompt() {
   const p = VOICE_PROMPTS[currentVoiceIdx % VOICE_PROMPTS.length];
   document.getElementById("voicePromptText").textContent = p.text;
 }
-document.getElementById("btnNewVoicePrompt").addEventListener("click", () => {
-  currentVoiceIdx++;
-  renderVoicePrompt();
-});
-document.getElementById("btnReadPrompt").addEventListener("click", () => {
-  speakText(document.getElementById("voicePromptText").textContent);
-});
+document.getElementById("btnNewVoicePrompt").addEventListener("click", () => { currentVoiceIdx++; renderVoicePrompt(); });
+document.getElementById("btnReadPrompt").addEventListener("click", () => speakText(document.getElementById("voicePromptText").textContent));
 document.getElementById("btnRecord").addEventListener("click", () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const st = document.getElementById("voiceStatus");
   const btn = document.getElementById("btnRecord");
+  const wave = document.getElementById("voiceWave");
   if (!SR) {
-    st.textContent = "Il browser non supporta il microfono diretto. Puoi scrivere la risposta qui sotto.";
+    showToast("Microfono non supportato: scrivi nel riquadro", "err");
     return;
   }
-  if (isRecording && recognition) {
-    recognition.stop();
-    return;
-  }
+  if (isRecording && recognition) { recognition.stop(); return; }
+  haptic(15);
   recognition = new SR();
   recognition.lang = state.accent || "en-GB";
   recognition.interimResults = true;
@@ -1574,7 +1716,8 @@ document.getElementById("btnRecord").addEventListener("click", () => {
   isRecording = true;
   btn.classList.add("recording");
   btn.textContent = "Tocca per fermare";
-  st.textContent = `Ti ascolto (${recognition.lang})... parla in inglese!`;
+  wave.classList.add("active");
+  showToast(`Ti ascolto (${recognition.lang})...`, "info");
   const field = document.getElementById("voiceTranscript");
   let finalTxt = "";
   recognition.onresult = (ev) => {
@@ -1585,23 +1728,22 @@ document.getElementById("btnRecord").addEventListener("click", () => {
     }
     field.value = (finalTxt + interim).trim();
   };
-  recognition.onerror = (ev) => { st.textContent = "Microfono: " + ev.error; };
+  recognition.onerror = (ev) => showToast("Microfono: " + ev.error, "err");
   recognition.onend = () => {
     isRecording = false;
     btn.classList.remove("recording");
     btn.textContent = "Tocca per parlare";
-    st.textContent = "Trascrizione pronta! Ora premi Analizza risposta.";
+    wave.classList.remove("active");
   };
   recognition.start();
 });
 
 document.getElementById("btnAnalyzeVoice").addEventListener("click", async (ev) => {
   const txt = document.getElementById("voiceTranscript").value.trim();
-  const st = document.getElementById("voiceStatus");
   const fb = document.getElementById("voiceFeedback");
-  if (!txt) { st.textContent = "Registra o scrivi prima una risposta."; return; }
-  st.textContent = "Valutazione risposta...";
-  fb.classList.remove("show");
+  if (!txt) { showToast("Registra o scrivi prima una risposta", "err"); return; }
+  fb.innerHTML = `<div class="skel-line short"></div><div class="skel-line tall"></div>`;
+  fb.classList.add("show");
   try {
     const prompt = `Valuta questa risposta parlata in inglese di una ragazza di 22 anni (target B1→C1).
 Sfida: "${document.getElementById("voicePromptText").textContent}"
@@ -1616,58 +1758,56 @@ Rispondi SOLO in JSON valido:
     fb.innerHTML = `
       <strong>${esc(res.praise)}</strong>
       <div class="c1-box"><strong>Versione C1:</strong> ${esc(res.c1Version)}</div>
-      <div style="margin-top:8px;"><strong>Tip:</strong> ${esc(res.tip1)}</div>
-    `;
-    fb.classList.add("show");
+      <div style="margin-top:8px;"><strong>Tip:</strong> ${esc(res.tip1)}</div>`;
     burstSparks(ev.currentTarget);
+    haptic([12, 24, 18]);
     state.logs.unshift({ old: txt, new: res.c1Version, note: "Voice challenge" });
     markActivity(30);
-    st.textContent = "+30 XP per la sfida vocale!";
+    showToast("+30 XP • Sfida vocale completata!", "ok");
   } catch (e) {
-    st.textContent = "⚠️ " + e.message;
+    fb.classList.remove("show");
+    showToast(e.message, "err");
   }
 });
 
-// Topic chips
-document.querySelectorAll("#topicChips .chip").forEach(ch => {
-  ch.addEventListener("click", () => {
-    document.querySelectorAll("#topicChips .chip").forEach(x => x.classList.remove("active"));
-    ch.classList.add("active");
-    currentTopic = ch.dataset.topic;
-    currentCardIndex = 0;
-    renderCurrentCard();
-  });
-});
-
-document.getElementById("btnNextCard").addEventListener("click", () => {
-  currentCardIndex++;
+// Topic chips & Next
+document.querySelectorAll("#topicChips .chip").forEach(ch => ch.addEventListener("click", () => {
+  document.querySelectorAll("#topicChips .chip").forEach(x => x.classList.remove("active"));
+  ch.classList.add("active");
+  currentTopic = ch.dataset.topic;
+  currentCardIndex = 0;
   renderCurrentCard();
-});
+}));
+document.getElementById("btnNextCard").addEventListener("click", () => { currentCardIndex++; renderCurrentCard(); });
 
-// Clear logs
 document.getElementById("btnClearLog").addEventListener("click", () => {
   state.logs = [];
   reviewIndex = 0;
   saveState();
+  showToast("Registro svuotato", "info");
 });
 
-// Settings modal
+// Settings modal + ESC + backdrop close
 const modal = document.getElementById("settingsModal");
+const closeSettings = () => modal.classList.remove("open");
 document.getElementById("openSettings").addEventListener("click", () => {
   document.getElementById("accentSelect").value = state.accent || "en-GB";
   document.getElementById("apiKeyInput").value = state.apiKey || "";
   document.getElementById("modelInput").value = state.model || "gemini-2.5-flash";
-  document.getElementById("settingsStatus").textContent = "";
   modal.classList.add("open");
 });
-document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.remove("open"));
+document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeSettings(); });
+
 document.getElementById("btnSaveSettings").addEventListener("click", () => {
   state.accent = document.getElementById("accentSelect").value || "en-GB";
   state.apiKey = document.getElementById("apiKeyInput").value.trim();
   state.model = document.getElementById("modelInput").value.trim() || "gemini-2.5-flash";
   saveState();
   renderCurrentCard();
-  document.getElementById("settingsStatus").textContent = "Salvato in locale sul dispositivo.";
+  showToast("Impostazioni salvate in locale", "ok");
+  closeSettings();
 });
 
 // Export / Import
@@ -1678,6 +1818,7 @@ document.getElementById("btnExport").addEventListener("click", () => {
   a.href = URL.createObjectURL(blob);
   a.download = "uplevel-english-backup.json";
   a.click();
+  showToast("Backup JSON scaricato", "ok");
 });
 document.getElementById("btnImport").addEventListener("click", () => document.getElementById("importFile").click());
 document.getElementById("importFile").addEventListener("change", (ev) => {
@@ -1692,9 +1833,9 @@ document.getElementById("importFile").addEventListener("change", (ev) => {
       renderCurrentCard();
       renderVideos();
       renderCurrentExam();
-      document.getElementById("settingsStatus").textContent = "Backup importato!";
+      showToast("Backup importato!", "ok");
     } catch {
-      document.getElementById("settingsStatus").textContent = "File non valido.";
+      showToast("File JSON non valido", "err");
     }
   };
   reader.readAsText(file);

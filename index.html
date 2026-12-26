@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <title>UpLevel English v3.0 • B1 → C1</title>
+  <title>UpLevel English v3.5 • B1 → C1</title>
   <style>
     :root {
       --bg: #07080f;
@@ -51,27 +51,92 @@
       overflow-x: hidden;
     }
 
+    /* SPLASH SCREEN */
+    #splash {
+      position: fixed; inset: 0; z-index: 200;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.32), transparent 45%),
+        var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; transition: opacity .42s ease, visibility .42s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo {
+      font-family: var(--font-head); font-size: 40px; font-weight: 700;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 20%, var(--neon-cyan) 70%, var(--neon-violet));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: splashPop .6s cubic-bezier(.22, 1, .36, 1);
+    }
+    .splash-pill {
+      font-family: var(--font-head); font-size: 12px; font-weight: 700;
+      padding: 5px 14px; border-radius: 99px; letter-spacing: 1px;
+      background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #a5f3fc;
+    }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(.86) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ONBOARDING OVERLAY */
+    #onboarding {
+      position: fixed; inset: 0; z-index: 150;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(139, 92, 246, 0.28), transparent 42%),
+        radial-gradient(circle at 80% 90%, rgba(34, 211, 238, 0.2), transparent 42%),
+        var(--bg);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #onboarding.open { display: flex; }
+    .ob-card {
+      width: 100%; max-width: 420px;
+      background: var(--surface);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px; padding: 24px 20px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
+      animation: screenIn .3s ease;
+    }
+    .ob-dots { display: flex; gap: 7px; justify-content: center; margin-bottom: 18px; }
+    .ob-dot {
+      width: 8px; height: 8px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18); transition: .25s ease;
+    }
+    .ob-dot.active { width: 26px; background: linear-gradient(90deg, var(--neon-violet), var(--neon-cyan)); }
+    .ob-step { display: none; }
+    .ob-step.active { display: block; animation: screenIn .22s ease; }
+    .ob-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.4px; }
+    .ob-desc { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0 0 18px; }
+    .ob-choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .ob-goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .ob-opt {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 14px; padding: 12px 10px; font-family: var(--font-head);
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; text-align: center;
+    }
+    .ob-opt.selected {
+      background: linear-gradient(135deg, rgba(139, 92, 246, .35), rgba(34, 211, 238, .22));
+      border-color: var(--neon-cyan); box-shadow: 0 0 16px rgba(34, 211, 238, .25);
+    }
+
     .app {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      max-width: 480px; margin: 0 auto; min-height: 100vh;
+      display: flex; flex-direction: column;
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
     /* FLOATING TOASTS */
     .toast-wrap {
-      position: fixed;
-      top: calc(14px + env(safe-area-inset-top));
+      position: fixed; top: calc(14px + env(safe-area-inset-top));
       left: 50%; transform: translateX(-50%);
-      z-index: 120; display: flex; flex-direction: column; gap: 8px;
+      z-index: 180; display: flex; flex-direction: column; gap: 8px;
       width: calc(100% - 32px); max-width: 420px; pointer-events: none;
     }
     .toast {
       background: rgba(15, 20, 34, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #fff; padding: 10px 15px; border-radius: 99px;
       font-family: var(--font-head); font-size: 13px; font-weight: 600;
@@ -95,16 +160,14 @@
     header {
       position: sticky; top: 0; z-index: 20;
       background: rgba(7, 8, 15, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
       padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
       display: flex; align-items: center; justify-content: space-between;
     }
     .brand {
       display: flex; align-items: center; gap: 9px;
-      font-family: var(--font-head);
-      font-weight: 700; font-size: 19px; letter-spacing: -0.4px;
+      font-family: var(--font-head); font-weight: 700; font-size: 19px; letter-spacing: -0.4px;
     }
     .badge-lvl {
       background: linear-gradient(135deg, var(--neon-violet), var(--neon-cyan));
@@ -114,23 +177,17 @@
     }
     .stats-top { display: flex; align-items: center; gap: 8px; }
     .pill-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border); color: var(--text);
-      padding: 6px 11px; border-radius: 99px;
-      display: flex; align-items: center; gap: 9px;
-      font-family: var(--font-head);
-      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .2s ease;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 11px; border-radius: 99px; display: flex; align-items: center; gap: 9px;
+      font-family: var(--font-head); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .2s ease;
     }
     .pill-btn.active, .pill-btn:hover {
-      border-color: var(--neon-violet);
-      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--neon-violet); background: rgba(139, 92, 246, 0.2);
       box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
     }
     .icon-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border); color: var(--text);
-      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
-      display: grid; place-items: center; transition: .2s;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; transition: .2s;
     }
     .icon-btn:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
 
@@ -142,23 +199,29 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* CHIPS */
-    .chips {
-      display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 10px;
-      scrollbar-width: none;
+    .greeting-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
     }
+    .greeting-text { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #e2e8f0; }
+    .blitz-trigger {
+      background: linear-gradient(135deg, rgba(244, 63, 94, .22), rgba(245, 158, 11, .22));
+      border: 1px solid rgba(245, 158, 11, .45); color: #fde68a;
+      border-radius: 99px; padding: 5px 12px; font-family: var(--font-head);
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* CHIPS */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 10px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--muted);
       padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
       white-space: nowrap; cursor: pointer; transition: .2s ease;
     }
     .chip.active {
       background: linear-gradient(135deg, var(--neon-violet), var(--neon-indigo));
-      color: #fff; border-color: transparent;
-      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.45);
+      color: #fff; border-color: transparent; box-shadow: 0 4px 16px rgba(139, 92, 246, 0.45);
     }
 
     /* FEED PROGRESS */
@@ -166,39 +229,27 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 12px; font-size: 11.5px; color: var(--muted); font-weight: 600;
     }
-    .mini-track {
-      flex: 1; height: 5px; border-radius: 99px;
-      background: rgba(255, 255, 255, 0.08); overflow: hidden;
-    }
+    .mini-track { flex: 1; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
     .mini-fill {
       height: 100%; border-radius: 99px;
       background: linear-gradient(90deg, var(--neon-violet), var(--neon-pink), var(--neon-cyan));
       transition: width .35s ease;
     }
-    .swipe-hint {
-      text-align: center; font-size: 11px; color: var(--muted);
-      opacity: 0.72; margin: -4px 0 10px; font-weight: 500;
-    }
+    .swipe-hint { text-align: center; font-size: 11px; color: var(--muted); opacity: 0.72; margin: -4px 0 10px; font-weight: 500; }
 
-    /* CARDS WITH THEME GLOW */
+    /* CARDS */
     .card {
-      position: relative;
-      background: var(--surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
+      position: relative; background: var(--surface);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); overflow: hidden;
       transition: border-color .25s ease, box-shadow .25s ease, transform .22s ease;
     }
     .card.swipeable { touch-action: pan-y; user-select: none; will-change: transform; }
     .card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--neon-violet), var(--neon-cyan));
-      opacity: 0.9;
+      background: linear-gradient(90deg, var(--neon-violet), var(--neon-cyan)); opacity: 0.9;
     }
     .card.theme-tv::before { background: linear-gradient(90deg, var(--neon-violet), var(--neon-indigo)); }
     .card.theme-music::before { background: linear-gradient(90deg, var(--neon-pink), #a855f7); }
@@ -206,21 +257,27 @@
     .card.theme-ted::before { background: linear-gradient(90deg, var(--neon-red), var(--neon-amber)); }
     .card.theme-exam::before { background: linear-gradient(90deg, var(--neon-amber), #fb7185); }
 
+    /* BLITZ BANNER */
+    .blitz-hud {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; font-family: var(--font-head); font-weight: 700;
+    }
+    .blitz-timer {
+      font-size: 20px; color: #fde68a;
+      background: rgba(245, 158, 11, .16); border: 1px solid rgba(245, 158, 11, .4);
+      padding: 4px 12px; border-radius: 99px;
+    }
+
     /* SKELETON SHIMMER */
     .skel-line {
       height: 14px; border-radius: 8px; margin-bottom: 10px;
       background: linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.05) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.3s infinite linear;
+      background-size: 200% 100%; animation: shimmer 1.3s infinite linear;
     }
     .skel-line.tall { height: 42px; border-radius: 14px; }
     .skel-line.short { width: 58%; }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    /* ANSWER ANIMATIONS */
     .card.anim-correct {
       border-color: rgba(16, 185, 129, 0.75);
       box-shadow: 0 0 28px rgba(16, 185, 129, 0.35), 0 14px 36px rgba(0, 0, 0, 0.45);
@@ -231,23 +288,12 @@
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.25), 0 14px 36px rgba(0, 0, 0, 0.45);
       animation: shakeBad .38s ease;
     }
-    @keyframes popGood {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.015); }
-      100% { transform: scale(1); }
-    }
-    @keyframes shakeBad {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      45% { transform: translateX(7px); }
-      70% { transform: translateX(-4px); }
-      90% { transform: translateX(3px); }
-    }
+    @keyframes popGood { 0% { transform: scale(1); } 45% { transform: scale(1.015); } 100% { transform: scale(1); } }
+    @keyframes shakeBad { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 45%{transform:translateX(7px)} 70%{transform:translateX(-4px)} 90%{transform:translateX(3px)} }
 
-    /* CONFETTI PARTICLES */
     .spark {
       position: fixed; width: 7px; height: 7px; border-radius: 2px;
-      pointer-events: none; z-index: 99;
+      pointer-events: none; z-index: 190;
       animation: sparkFly .75s cubic-bezier(.16, 1, .3, 1) forwards;
     }
     @keyframes sparkFly {
@@ -257,11 +303,8 @@
 
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .tag {
-      font-family: var(--font-head);
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
-      padding: 4px 10px; border-radius: 99px;
-      background: rgba(139, 92, 246, .18); color: #ddd6fe;
-      border: 1px solid rgba(139, 92, 246, .35);
+      font-family: var(--font-head); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
+      padding: 4px 10px; border-radius: 99px; background: rgba(139, 92, 246, .18); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, .35);
     }
     .tag.music { background: rgba(236, 72, 153, .16); color: #fbcfe8; border-color: rgba(236, 72, 153, .38); }
     .tag.travel { background: rgba(34, 211, 238, .15); color: #a5f3fc; border-color: rgba(34, 211, 238, .35); }
@@ -275,15 +318,11 @@
     .audio-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
 
     .keyword-pill {
-      display: inline-block;
-      background: rgba(245, 158, 11, .16);
-      border: 1px solid rgba(245, 158, 11, .45);
-      color: #fde68a; font-family: var(--font-head);
-      font-weight: 700; font-size: 13px; letter-spacing: 1px;
+      display: inline-block; background: rgba(245, 158, 11, .16); border: 1px solid rgba(245, 158, 11, .45);
+      color: #fde68a; font-family: var(--font-head); font-weight: 700; font-size: 13px; letter-spacing: 1px;
       padding: 5px 12px; border-radius: 10px; margin: 6px 0 12px;
     }
 
-    /* OPTIONS */
     .opt {
       width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px;
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
@@ -304,39 +343,49 @@
     .feedback.show { display: block; animation: screenIn .22s ease; }
     .c1-box {
       margin-top: 9px; padding: 11px; border-radius: 11px;
-      background: rgba(34, 211, 238, .09); border-left: 3px solid var(--neon-cyan);
-      font-size: 13px;
+      background: rgba(34, 211, 238, .09); border-left: 3px solid var(--neon-cyan); font-size: 13px;
     }
+
+    /* BADGES GRID */
+    .badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ach-item {
+      padding: 10px 11px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 9px; opacity: 0.48; transition: .2s;
+    }
+    .ach-item.unlocked {
+      opacity: 1; border-color: rgba(34, 211, 238, 0.45);
+      background: linear-gradient(135deg, rgba(139, 92, 246, .15), rgba(34, 211, 238, .1));
+    }
+    .ach-ico { font-size: 20px; }
+    .ach-name { font-family: var(--font-head); font-size: 12px; font-weight: 700; line-height: 1.2; }
+    .ach-sub { font-size: 10.5px; color: var(--muted); }
+
+    /* GLOSSARY */
+    .gloss-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 13px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .gloss-term { font-weight: 600; font-size: 13.5px; color: #a5f3fc; line-height: 1.38; }
+    .gloss-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     /* LEVEL UP BEFORE / AFTER */
     .compare-box { display: grid; gap: 10px; margin-top: 10px; }
-    .cmp-card {
-      padding: 12px; border-radius: 14px;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
-    }
+    .cmp-card { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03); }
     .cmp-card.c1-after {
       border-color: rgba(34, 211, 238, 0.45);
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(34, 211, 238, 0.1));
       box-shadow: 0 0 20px rgba(34, 211, 238, 0.12);
     }
-    .cmp-label {
-      font-family: var(--font-head); font-size: 10.5px; text-transform: uppercase;
-      letter-spacing: .6px; color: var(--muted); margin-bottom: 5px; font-weight: 700;
-    }
+    .cmp-label { font-family: var(--font-head); font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
     .cmp-card.c1-after .cmp-label { color: #67e8f9; }
     .cmp-text { font-size: 14.5px; line-height: 1.45; }
 
     /* VOICE WAVEFORM */
-    .waveform {
-      display: flex; align-items: center; justify-content: center;
-      gap: 6px; height: 28px; margin: 4px 0 10px;
-      opacity: 0; transform: scaleY(.6); transition: .22s ease;
-    }
+    .waveform { display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; margin: 4px 0 10px; opacity: 0; transform: scaleY(.6); transition: .22s ease; }
     .waveform.active { opacity: 1; transform: scaleY(1); }
-    .waveform span {
-      width: 5px; height: 8px; border-radius: 99px;
-      background: linear-gradient(180deg, var(--neon-cyan), var(--neon-pink));
-    }
+    .waveform span { width: 5px; height: 8px; border-radius: 99px; background: linear-gradient(180deg, var(--neon-cyan), var(--neon-pink)); }
     .waveform.active span { animation: waveBar .75s ease-in-out infinite; }
     .waveform.active span:nth-child(2) { animation-delay: .1s; }
     .waveform.active span:nth-child(3) { animation-delay: .22s; }
@@ -344,75 +393,33 @@
     .waveform.active span:nth-child(5) { animation-delay: .18s; }
     .waveform.active span:nth-child(6) { animation-delay: .06s; }
     .waveform.active span:nth-child(7) { animation-delay: .28s; }
-    @keyframes waveBar {
-      0%, 100% { height: 7px; opacity: .55; }
-      50% { height: 26px; opacity: 1; }
-    }
+    @keyframes waveBar { 0%,100% { height: 7px; opacity: .55; } 50% { height: 26px; opacity: 1; } }
 
     /* DAILY GOAL RING & WEEK DOTS */
     .goal-row { display: flex; align-items: center; gap: 16px; }
     .ring-box { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
     .ring-box svg { width: 78px; height: 78px; transform: rotate(-90deg); }
-    .ring-center {
-      position: absolute; inset: 0; display: grid; place-items: center;
-      font-family: var(--font-head); font-size: 13px; font-weight: 700;
-    }
-    .week-dots {
-      display: grid; grid-template-columns: repeat(7, 1fr);
-      gap: 6px; margin-top: 12px;
-    }
-    .day-pill {
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      font-family: var(--font-head); font-size: 10.5px; color: var(--muted); font-weight: 600;
-    }
-    .day-dot {
-      width: 24px; height: 24px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      display: grid; place-items: center; font-size: 11px;
-    }
-    .day-pill.done .day-dot {
-      background: linear-gradient(135deg, var(--neon-violet), var(--neon-cyan));
-      border-color: transparent; color: #07080f; font-weight: 800;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
-    }
+    .ring-center { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-head); font-size: 13px; font-weight: 700; }
+    .week-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+    .day-pill { display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: var(--font-head); font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .day-dot { width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); display: grid; place-items: center; font-size: 11px; }
+    .day-pill.done .day-dot { background: linear-gradient(135deg, var(--neon-violet), var(--neon-cyan)); border-color: transparent; color: #07080f; font-weight: 800; box-shadow: 0 0 12px rgba(34, 211, 238, 0.45); }
     .day-pill.today .day-dot { border-color: var(--neon-cyan); }
 
     /* VIDEO */
-    .video-wrap {
-      position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
-      border-radius: 14px; overflow: hidden; margin-bottom: 12px;
-      background: #05060b; border: 1px solid var(--border);
-    }
+    .video-wrap { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; border-radius: 14px; overflow: hidden; margin-bottom: 12px; background: #05060b; border: 1px solid var(--border); }
     .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
     .video-title { font-family: var(--font-head); font-size: 15.5px; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
-    .link-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      text-decoration: none; font-size: 12.5px; font-weight: 600;
-      padding: 9px 13px; border-radius: 12px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      transition: .18s;
-    }
-    .link-btn:hover { border-color: var(--neon-cyan); }
+    .link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 9px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
 
-    .notes-box {
-      margin-top: 10px; padding: 12px; border-radius: 14px;
-      background: rgba(34, 211, 238, .06); border: 1px solid rgba(34, 211, 238, .25);
-      display: none;
-    }
+    .notes-box { margin-top: 10px; padding: 12px; border-radius: 14px; background: rgba(34, 211, 238, .06); border: 1px solid rgba(34, 211, 238, .25); display: none; }
     .notes-box.open { display: block; animation: screenIn .18s ease; }
     .notes-box textarea { min-height: 78px; font-size: 13px; background: rgba(7, 8, 15, 0.7); margin-top: 6px; }
 
     /* REVIEW */
-    .review-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-top: 6px;
-    }
+    .review-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-top: 6px; }
     .review-old { font-size: 15px; font-weight: 600; color: #fda4af; margin: 6px 0 12px; line-height: 1.45; }
-    .review-answer {
-      display: none; margin-top: 10px; padding: 11px; border-radius: 12px;
-      background: rgba(16, 185, 129, .12); border-left: 3px solid var(--ok);
-    }
+    .review-answer { display: none; margin-top: 10px; padding: 11px; border-radius: 12px; background: rgba(16, 185, 129, .12); border-left: 3px solid var(--ok); }
     .review-answer.show { display: block; animation: screenIn .18s ease; }
 
     /* BUTTONS */
@@ -420,19 +427,12 @@
       border: none; border-radius: 14px; padding: 12px 16px;
       font-family: var(--font-head); font-size: 14px; font-weight: 700; cursor: pointer;
       background: linear-gradient(135deg, var(--neon-violet), var(--neon-indigo));
-      color: #fff; width: 100%;
-      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
-      transition: transform .12s ease, filter .18s ease;
+      color: #fff; width: 100%; box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+      transition: transform .12s ease;
     }
     .btn:active { transform: scale(.98); }
-    .btn.secondary {
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); box-shadow: none;
-    }
-    .btn.done {
-      background: rgba(16, 185, 129, .18); border: 1px solid var(--ok);
-      color: #a7f3d0; box-shadow: none;
-    }
+    .btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); box-shadow: none; }
+    .btn.done { background: rgba(16, 185, 129, .18); border: 1px solid var(--ok); color: #a7f3d0; box-shadow: none; }
     .btn.small { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 99px; box-shadow: none; }
     .btn.recording { background: linear-gradient(135deg, #f43f5e, #ef4444); animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
@@ -447,22 +447,15 @@
     textarea:focus, input:focus, select:focus { border-color: var(--neon-violet); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
     textarea { min-height: 92px; resize: vertical; }
 
-    /* KPI */
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px 10px; text-align: center;
-    }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px 10px; text-align: center; }
     .kpi .val { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: #fff; }
     .kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .bar-wrap { background: rgba(255, 255, 255, 0.08); height: 10px; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--neon-violet), var(--neon-pink), var(--neon-cyan)); width: 0%; transition: width .4s ease; }
 
-    .log-item {
-      padding: 12px; border-radius: 13px; background: var(--surface-2);
-      border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px;
-    }
+    .log-item { padding: 12px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px; }
     .log-item .old { color: #fda4af; text-decoration: line-through; display: block; margin-bottom: 4px; }
     .log-item .new { color: #6ee7b7; font-weight: 600; display: block; }
     .log-item .note { color: var(--muted); font-size: 12px; margin-top: 4px; display: block; }
@@ -472,12 +465,9 @@
       position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
       width: calc(100% - 20px); max-width: 460px; z-index: 25;
       background: rgba(12, 15, 26, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 24px;
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 5px;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 24px;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 5px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
     nav button {
@@ -496,8 +486,7 @@
 
     /* MODAL BOTTOM SHEET */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, .72);
-      backdrop-filter: blur(4px); z-index: 50;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
@@ -505,18 +494,10 @@
       width: 100%; max-width: 480px; background: var(--surface-solid);
       border-top: 1px solid var(--border); border-radius: 26px 26px 0 0;
       padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
-      max-height: 85vh; overflow-y: auto;
-      animation: sheetUp .24s cubic-bezier(.22, 1, .36, 1);
+      max-height: 85vh; overflow-y: auto; animation: sheetUp .24s cubic-bezier(.22, 1, .36, 1);
     }
-    @keyframes sheetUp {
-      from { transform: translateY(36px); opacity: .6; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .sheet-handle {
-      width: 42px; height: 4px; border-radius: 99px;
-      background: rgba(255, 255, 255, 0.22);
-      margin: 0 auto 14px;
-    }
+    @keyframes sheetUp { from { transform: translateY(36px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); margin: 0 auto 14px; }
     .modal h3 { font-family: var(--font-head); margin: 0 0 8px; }
     .hint { font-size: 12px; color: var(--muted); line-height: 1.48; margin: 6px 0 12px; }
     .empty { text-align: center; color: var(--muted); padding: 20px 12px; font-size: 13.5px; }
@@ -525,6 +506,62 @@
   </style>
 </head>
 <body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-logo">UpLevel</div>
+  <div class="splash-pill">B1 → C1</div>
+</div>
+
+<!-- ONBOARDING (3 STEP) -->
+<div id="onboarding" role="dialog" aria-modal="true">
+  <div class="ob-card">
+    <div class="ob-dots">
+      <div class="ob-dot active" id="obDot0"></div>
+      <div class="ob-dot" id="obDot1"></div>
+      <div class="ob-dot" id="obDot2"></div>
+    </div>
+
+    <div class="ob-step active" id="obStep0">
+      <h2 class="ob-title">Ciao! Benvenuta in UpLevel</h2>
+      <p class="ob-desc">Mini-sfide quotidiane su serie TV, musica e viaggi per portare il tuo inglese dal <strong>B1 al C1</strong> in modo naturale.</p>
+      <label style="font-size:12.5px; font-weight:700; display:block; margin-bottom:6px;">Come ti chiami? (opzionale)</label>
+      <input type="text" id="obNameInput" placeholder="Es. Sofia" style="margin-bottom:16px;" />
+      <button class="btn" id="obNext0">Continua →</button>
+    </div>
+
+    <div class="ob-step" id="obStep1">
+      <h2 class="ob-title">Scegli accento e ritmo</h2>
+      <p class="ob-desc">Puoi cambiare queste scelte in qualsiasi momento dalle Impostazioni.</p>
+      <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px; color:var(--muted);">Accento voce e microfono</label>
+      <div class="ob-choice-grid" id="obAccentGrid">
+        <button class="ob-opt selected" data-acc="en-GB">🇬🇧 UK (Cambridge)</button>
+        <button class="ob-opt" data-acc="en-US">🇺🇸 US (American)</button>
+      </div>
+      <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px; color:var(--muted);">Obiettivo giornaliero</label>
+      <div class="ob-goal-grid" id="obGoalGrid">
+        <button class="ob-opt" data-goal="50">50 XP<br/><span style="font-size:10px;color:var(--muted);">Relax</span></button>
+        <button class="ob-opt selected" data-goal="100">100 XP<br/><span style="font-size:10px;color:var(--muted);">Costante</span></button>
+        <button class="ob-opt" data-goal="150">150 XP<br/><span style="font-size:10px;color:var(--muted);">Intenso</span></button>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" id="obBack1">← Indietro</button>
+        <button class="btn" id="obNext1">Continua →</button>
+      </div>
+    </div>
+
+    <div class="ob-step" id="obStep2">
+      <h2 class="ob-title">Attiva le funzioni AI</h2>
+      <p class="ob-desc">Incolla la chiave gratuita di <strong>Google AI Studio</strong> per generare card, correzioni e test infiniti. Resta salvata solo su questo telefono.</p>
+      <input type="password" id="obApiKeyInput" placeholder="Incolla chiave AIza... (opzionale)" style="margin-bottom:14px;" />
+      <button class="btn" id="obFinish">Inizia ora</button>
+      <div style="margin-top:8px;">
+        <button class="btn secondary" id="obSkip">Lo faccio dopo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap"></div>
 
 <div class="app">
@@ -534,7 +571,7 @@
       <span class="badge-lvl" id="headerLevel">B1 → C1</span>
     </div>
     <div class="stats-top">
-      <button class="pill-btn" id="openProgressBtn" title="Apri Progressi e Ripasso errori">
+      <button class="pill-btn" id="openProgressBtn" title="Apri Progressi, Badge e Glossario">
         <span>🔥 <span id="topStreak">0</span></span>
         <span>⚡ <span id="topXp">0</span></span>
       </button>
@@ -550,22 +587,35 @@
   <main>
     <!-- SCREEN 1: FEED -->
     <section id="scr-feed" class="screen active">
-      <div class="chips" id="topicChips">
-        <button class="chip active" data-topic="all">Mix</button>
-        <button class="chip" data-topic="tv">Serie TV</button>
-        <button class="chip" data-topic="music">Musica</button>
-        <button class="chip" data-topic="travel">Viaggi</button>
+      <div class="greeting-bar">
+        <div class="greeting-text" id="greetingText">Pronta per la sfida di oggi?</div>
+        <button class="blitz-trigger" id="btnStartBlitz">⚡ 60s Blitz</button>
       </div>
 
-      <div class="feed-progress">
-        <span id="feedCounter">Card 1 / 6</span>
-        <div class="mini-track"><div class="mini-fill" id="feedMiniBar" style="width:16%;"></div></div>
+      <div id="normalFeedControls">
+        <div class="chips" id="topicChips">
+          <button class="chip active" data-topic="all">Mix</button>
+          <button class="chip" data-topic="tv">Serie TV</button>
+          <button class="chip" data-topic="music">Musica</button>
+          <button class="chip" data-topic="travel">Viaggi</button>
+        </div>
+
+        <div class="feed-progress">
+          <span id="feedCounter">Card 1 / 6</span>
+          <div class="mini-track"><div class="mini-fill" id="feedMiniBar" style="width:16%;"></div></div>
+        </div>
+      </div>
+
+      <div id="blitzHud" class="blitz-hud" style="display:none;">
+        <span class="blitz-timer" id="blitzTimer">60s</span>
+        <span>Punti: <strong id="blitzScore">0</strong> • Record: <strong id="blitzBest">0</strong></span>
+        <button class="btn secondary small" id="btnExitBlitz">Esci</button>
       </div>
 
       <div id="feedCardContainer"></div>
-      <div class="swipe-hint">Trascina la card a sinistra o destra per cambiare</div>
+      <div class="swipe-hint" id="swipeHint">Trascina la card a sinistra o destra per cambiare</div>
 
-      <div class="btn-row">
+      <div class="btn-row" id="normalFeedBtns">
         <button class="btn secondary" id="btnNextCard">Prossima →</button>
         <button class="btn" id="btnAiCard">✨ Genera AI</button>
       </div>
@@ -680,7 +730,7 @@
       </div>
     </section>
 
-    <!-- SCREEN 6: PROGRESSI -->
+    <!-- SCREEN 6: PROGRESSI + BADGE + GLOSSARIO -->
     <section id="scr-progress" class="screen">
       <div class="kpi-grid">
         <div class="kpi"><div class="val" id="kpiStreak">0</div><div class="lbl">Streak</div></div>
@@ -716,6 +766,14 @@
         <div class="week-dots" id="weekDots"></div>
       </div>
 
+      <div class="card theme-exam">
+        <div class="card-top">
+          <span class="tag exam">Badge & Traguardi</span>
+          <span class="card-lvl" id="badgeCount">0 / 6</span>
+        </div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+
       <div class="card theme-travel">
         <div class="card-top">
           <span class="tag review">Ripassa i tuoi errori</span>
@@ -726,7 +784,16 @@
 
       <div class="card theme-music">
         <div class="card-top">
-          <span class="tag music">Registro completo</span>
+          <span class="tag music">Glossario personale</span>
+          <span class="card-lvl" id="glossCount">0 voci</span>
+        </div>
+        <input type="text" id="glossSearch" placeholder="Cerca parola o frase..." style="margin-bottom:10px;" />
+        <div id="glossContainer"></div>
+      </div>
+
+      <div class="card theme-tv">
+        <div class="card-top">
+          <span class="tag">Registro completo</span>
           <button class="btn secondary small" id="btnClearLog" style="padding:4px 10px; font-size:11px;">Svuota</button>
         </div>
         <div id="logContainer"></div>
@@ -766,6 +833,16 @@
     <p class="hint">
       La chiave API di <strong>Google AI Studio (Gemini gratuito)</strong> viene salvata <strong>solo sul tuo telefono</strong>. Senza chiave puoi comunque usare tutte le card, i video e i test C1 precaricati.
     </p>
+    <label style="font-size:12.5px; font-weight:700;">Il tuo nome</label>
+    <input type="text" id="nameInput" placeholder="Es. Sofia" style="margin:6px 0 12px;" />
+
+    <label style="font-size:12.5px; font-weight:700;">Obiettivo giornaliero (XP)</label>
+    <select id="dailyGoalSelect" style="margin:6px 0 12px;">
+      <option value="50">50 XP • Relax</option>
+      <option value="100">100 XP • Costante</option>
+      <option value="150">150 XP • Intenso</option>
+    </select>
+
     <label style="font-size:12.5px; font-weight:700;">Accento voce e microfono</label>
     <select id="accentSelect" style="margin:6px 0 12px;">
       <option value="en-GB">British English (UK • Cambridge)</option>
@@ -784,10 +861,10 @@
     </div>
 
     <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-    <label style="font-size:12.5px; font-weight:700;">Backup progressi (JSON)</label>
     <div class="btn-row">
       <button class="btn secondary small" id="btnExport" style="flex:1;">Esporta JSON</button>
       <button class="btn secondary small" id="btnImport" style="flex:1;">Importa JSON</button>
+      <button class="btn secondary small" id="btnReplayOb" style="flex:1;">Rivedi Intro</button>
       <input type="file" id="importFile" accept=".json" style="display:none;" />
     </div>
   </div>
@@ -795,7 +872,6 @@
 
 <script>
 const STORAGE_KEY = "uplevel_en_state_v1";
-const DAILY_GOAL_XP = 100;
 
 const STARTER_CARDS = [
   {
@@ -923,7 +999,9 @@ const VOICE_PROMPTS = [
 
 const defaultState = {
   xp: 0, streak: 0, lastActive: null,
-  dailyDate: null, dailyXp: 0, activeDays: [],
+  dailyDate: null, dailyXp: 0, dailyGoal: 100, activeDays: [],
+  userName: "", onboardingDone: false,
+  stats: { cardsDone: 0, examPerfect: 0, voiceDone: 0, blitzBest: 0 },
   apiKey: "", model: "gemini-2.5-flash", accent: "en-GB",
   logs: [], cards: [...STARTER_CARDS], exams: [...STARTER_EXAMS], videos: []
 };
@@ -938,6 +1016,10 @@ let currentVoiceIdx = 0;
 let reviewIndex = 0;
 let recognition = null;
 let isRecording = false;
+let blitzActive = false;
+let blitzTimeLeft = 60;
+let blitzScore = 0;
+let blitzTimerId = null;
 const openNoteIds = new Set();
 
 function loadState() {
@@ -946,6 +1028,8 @@ function loadState() {
     if (!saved) return { ...defaultState };
     return {
       ...defaultState, ...saved,
+      stats: { ...defaultState.stats, ...(saved.stats || {}) },
+      dailyGoal: [50, 100, 150].includes(Number(saved.dailyGoal)) ? Number(saved.dailyGoal) : 100,
       accent: saved.accent === "en-US" ? "en-US" : "en-GB",
       cards: saved.cards?.length ? saved.cards : [...STARTER_CARDS],
       exams: saved.exams?.length ? saved.exams : [...STARTER_EXAMS],
@@ -968,22 +1052,14 @@ function showToast(msg, type = "info") {
   t.className = `toast ${type}`;
   t.textContent = msg;
   wrap.appendChild(t);
-  setTimeout(() => {
-    t.classList.add("out");
-    setTimeout(() => t.remove(), 230);
-  }, 2100);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 230); }, 2100);
 }
 
-function haptic(pattern) {
-  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {}
-}
+function haptic(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {} }
 
 function todayKey() {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function markActivity(xpAdd) {
@@ -994,10 +1070,7 @@ function markActivity(xpAdd) {
     state.streak = (state.lastActive === yesterday) ? state.streak + 1 : 1;
     state.lastActive = today;
   }
-  if (state.dailyDate !== today) {
-    state.dailyDate = today;
-    state.dailyXp = 0;
-  }
+  if (state.dailyDate !== today) { state.dailyDate = today; state.dailyXp = 0; }
   state.dailyXp += xpAdd;
   if (!state.activeDays.includes(today)) {
     state.activeDays.push(today);
@@ -1018,8 +1091,7 @@ function burstSparks(el) {
     s.className = "spark";
     const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
     const dist = 46 + Math.random() * 68;
-    s.style.left = cx + "px";
-    s.style.top = cy + "px";
+    s.style.left = cx + "px"; s.style.top = cy + "px";
     s.style.background = colors[i % colors.length];
     s.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
     s.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
@@ -1040,27 +1112,75 @@ function renderWeekDots() {
   const box = document.getElementById("weekDots");
   const letters = ["L", "M", "M", "G", "V", "S", "D"];
   const now = new Date();
-  const jsDay = now.getDay();
-  const mondayOffset = (jsDay + 6) % 7;
+  const mondayOffset = (now.getDay() + 6) % 7;
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
   const tKey = todayKey();
   box.innerHTML = letters.map((lbl, i) => {
     const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const done = state.activeDays.includes(key);
-    const isToday = key === tKey;
-    return `<div class="day-pill ${done ? "done" : ""} ${isToday ? "today" : ""}">
-      <div class="day-dot">${done ? "✓" : ""}</div>
-      <span>${lbl}</span>
-    </div>`;
+    return `<div class="day-pill ${done ? "done" : ""} ${key === tKey ? "today" : ""}">
+      <div class="day-dot">${done ? "✓" : ""}</div><span>${lbl}</span></div>`;
   }).join("");
+}
+
+function renderBadges() {
+  const defs = [
+    { ico: "🔥", name: "Primo giorno", sub: "Streak ≥ 1", ok: state.streak >= 1 },
+    { ico: "⚡", name: "3 giorni di fila", sub: "Streak ≥ 3", ok: state.streak >= 3 },
+    { ico: "🃏", name: "10 card Feed", sub: `${state.stats.cardsDone || 0}/10`, ok: (state.stats.cardsDone || 0) >= 10 },
+    { ico: "🎓", name: "Esame C1", sub: "1 risposta ok", ok: (state.stats.examPerfect || 0) >= 1 },
+    { ico: "🎙️", name: "Prima voce", sub: "1 sfida Voice", ok: (state.stats.voiceDone || 0) >= 1 },
+    { ico: "⏱️", name: "Blitz Pro", sub: `Record ${state.stats.blitzBest || 0}/5`, ok: (state.stats.blitzBest || 0) >= 5 }
+  ];
+  const unlocked = defs.filter(d => d.ok).length;
+  document.getElementById("badgeCount").textContent = `${unlocked} / ${defs.length}`;
+  document.getElementById("badgeGrid").innerHTML = defs.map(d => `
+    <div class="ach-item ${d.ok ? "unlocked" : ""}">
+      <div class="ach-ico">${d.ico}</div>
+      <div><div class="ach-name">${d.name}</div><div class="ach-sub">${d.sub}</div></div>
+    </div>`).join("");
+}
+
+function renderGlossary() {
+  const q = (document.getElementById("glossSearch")?.value || "").trim().toLowerCase();
+  const items = [];
+  state.logs.forEach(l => {
+    if (l.new) items.push({ term: l.new, note: l.note || `Upgrade da: ${l.old}` });
+  });
+  state.videos.forEach(v => {
+    if ((v.notes || "").trim()) {
+      v.notes.split("\n").map(s => s.trim()).filter(Boolean).forEach(line => {
+        items.push({ term: line, note: `Video: ${v.title}` });
+      });
+    }
+  });
+  const filtered = q ? items.filter(it => it.term.toLowerCase().includes(q) || it.note.toLowerCase().includes(q)) : items;
+  document.getElementById("glossCount").textContent = `${filtered.length} ${filtered.length === 1 ? "voce" : "voci"}`;
+  const box = document.getElementById("glossContainer");
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty">Nessuna voce nel glossario${q ? " per questa ricerca" : ""}.<br/>Usa <strong>Level Up</strong> o gli appunti dei <strong>Video</strong>!</div>`;
+    return;
+  }
+  box.innerHTML = filtered.slice(0, 30).map((it, idx) => `
+    <div class="gloss-item">
+      <div style="flex:1; min-width:0;">
+        <div class="gloss-term">${esc(it.term)}</div>
+        <div class="gloss-note">${esc(it.note)}</div>
+      </div>
+      <button class="btn secondary small" data-say="${idx}">🔊</button>
+    </div>`).join("");
+  box.querySelectorAll("[data-say]").forEach(btn => btn.addEventListener("click", () => {
+    speakText(filtered[Number(btn.dataset.say)].term);
+  }));
 }
 
 function updateHeaderAndProgress() {
   const r = getRank(state.xp);
   const today = todayKey();
   const dXp = state.dailyDate === today ? state.dailyXp : 0;
-  const dPct = Math.min(100, Math.round((dXp / DAILY_GOAL_XP) * 100));
+  const goal = state.dailyGoal || 100;
+  const dPct = Math.min(100, Math.round((dXp / goal) * 100));
   const circumference = 207.3;
 
   document.getElementById("headerLevel").textContent = r.label;
@@ -1071,39 +1191,78 @@ function updateHeaderAndProgress() {
   document.getElementById("kpiUpgrades").textContent = state.logs.length;
   document.getElementById("progressRank").textContent = r.desc;
   document.getElementById("voiceAccentBadge").textContent = state.accent === "en-US" ? "US • en-US" : "UK • en-GB";
-  document.getElementById("dailyLabel").textContent = `${dXp} / ${DAILY_GOAL_XP} XP`;
+  document.getElementById("dailyLabel").textContent = `${dXp} / ${goal} XP`;
   document.getElementById("goalRingPct").textContent = `${dPct}%`;
   document.getElementById("goalRingCircle").style.strokeDashoffset = String(circumference - (circumference * dPct) / 100);
+  document.getElementById("greetingText").textContent = state.userName ? `Ciao ${state.userName}!` : "Pronta per la sfida di oggi?";
+  document.getElementById("blitzBest").textContent = state.stats.blitzBest || 0;
 
   const pct = Math.min(100, Math.round((state.xp / 1000) * 100));
   document.getElementById("progressBar").style.width = pct + "%";
   document.getElementById("progressHint").textContent = `${state.xp} / 1000 XP verso la fascia C1 (${pct}%)`;
   renderWeekDots();
+  renderBadges();
   renderReview();
+  renderGlossary();
   renderLogs();
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-function norm(s) {
-  return String(s || "").trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ");
-}
-function copyText(text) {
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text).then(() => showToast("Frase C1 copiata", "ok"));
-  }
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function norm(s) { return String(s || "").trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " "); }
+function copyText(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast("Frase C1 copiata", "ok")); }
+function skeletonCardHtml() {
+  return `<div class="card"><div class="skel-line short"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line tall" style="margin-top:14px;"></div><div class="skel-line tall"></div></div>`;
 }
 
-function skeletonCardHtml() {
-  return `<div class="card">
-    <div class="skel-line short"></div>
-    <div class="skel-line"></div>
-    <div class="skel-line"></div>
-    <div class="skel-line tall" style="margin-top:14px;"></div>
-    <div class="skel-line tall"></div>
-  </div>`;
+// --- ONBOARDING LOGIC ---
+let obStep = 0;
+let obAccent = state.accent || "en-GB";
+let obGoal = state.dailyGoal || 100;
+
+function setObStep(n) {
+  obStep = n;
+  [0,1,2].forEach(i => {
+    document.getElementById(`obStep${i}`).classList.toggle("active", i === n);
+    document.getElementById(`obDot${i}`).classList.toggle("active", i === n);
+  });
 }
+function openOnboarding() {
+  document.getElementById("obNameInput").value = state.userName || "";
+  document.getElementById("obApiKeyInput").value = state.apiKey || "";
+  obAccent = state.accent || "en-GB";
+  obGoal = state.dailyGoal || 100;
+  document.querySelectorAll("#obAccentGrid .ob-opt").forEach(b => b.classList.toggle("selected", b.dataset.acc === obAccent));
+  document.querySelectorAll("#obGoalGrid .ob-opt").forEach(b => b.classList.toggle("selected", Number(b.dataset.goal) === obGoal));
+  setObStep(0);
+  document.getElementById("onboarding").classList.add("open");
+}
+function finishOnboarding(saveKey) {
+  state.userName = document.getElementById("obNameInput").value.trim();
+  state.accent = obAccent;
+  state.dailyGoal = obGoal;
+  if (saveKey) {
+    const k = document.getElementById("obApiKeyInput").value.trim();
+    if (k) state.apiKey = k;
+  }
+  state.onboardingDone = true;
+  saveState();
+  renderCurrentCard();
+  document.getElementById("onboarding").classList.remove("open");
+  showToast(state.userName ? `Pronta, ${state.userName}!` : "Si parte!", "ok");
+}
+document.getElementById("obNext0").addEventListener("click", () => setObStep(1));
+document.getElementById("obBack1").addEventListener("click", () => setObStep(0));
+document.getElementById("obNext1").addEventListener("click", () => setObStep(2));
+document.getElementById("obFinish").addEventListener("click", () => finishOnboarding(true));
+document.getElementById("obSkip").addEventListener("click", () => finishOnboarding(false));
+document.querySelectorAll("#obAccentGrid .ob-opt").forEach(b => b.addEventListener("click", () => {
+  obAccent = b.dataset.acc;
+  document.querySelectorAll("#obAccentGrid .ob-opt").forEach(x => x.classList.toggle("selected", x === b));
+}));
+document.querySelectorAll("#obGoalGrid .ob-opt").forEach(b => b.addEventListener("click", () => {
+  obGoal = Number(b.dataset.goal);
+  document.querySelectorAll("#obGoalGrid .ob-opt").forEach(x => x.classList.toggle("selected", x === b));
+}));
 
 // --- NAVIGATION ---
 function showScreen(targetId) {
@@ -1112,14 +1271,53 @@ function showScreen(targetId) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.target === targetId));
   document.getElementById("openProgressBtn").classList.toggle("active", targetId === "scr-progress");
 }
-document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => {
-  haptic(8);
-  showScreen(btn.dataset.target);
-}));
-document.getElementById("openProgressBtn").addEventListener("click", () => {
-  haptic(8);
-  showScreen("scr-progress");
+document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => { haptic(8); showScreen(btn.dataset.target); }));
+document.getElementById("openProgressBtn").addEventListener("click", () => { haptic(8); showScreen("scr-progress"); });
+document.getElementById("glossSearch").addEventListener("input", renderGlossary);
+
+// --- 60s BLITZ ---
+function stopBlitz(completed) {
+  blitzActive = false;
+  clearInterval(blitzTimerId);
+  blitzTimerId = null;
+  document.getElementById("blitzHud").style.display = "none";
+  document.getElementById("normalFeedControls").style.display = "";
+  document.getElementById("normalFeedBtns").style.display = "";
+  document.getElementById("swipeHint").style.display = "";
+  document.getElementById("btnStartBlitz").style.display = "";
+  if (completed) {
+    if (blitzScore > (state.stats.blitzBest || 0)) {
+      state.stats.blitzBest = blitzScore;
+      showToast(`Nuovo record Blitz: ${blitzScore}!`, "ok");
+    } else {
+      showToast(`Tempo scaduto! Punti: ${blitzScore}`, "info");
+    }
+    if (blitzScore > 0) markActivity(blitzScore * 10);
+    else saveState();
+  }
+  renderCurrentCard();
+}
+document.getElementById("btnStartBlitz").addEventListener("click", () => {
+  blitzActive = true;
+  blitzTimeLeft = 60;
+  blitzScore = 0;
+  document.getElementById("blitzTimer").textContent = "60s";
+  document.getElementById("blitzScore").textContent = "0";
+  document.getElementById("blitzBest").textContent = state.stats.blitzBest || 0;
+  document.getElementById("blitzHud").style.display = "flex";
+  document.getElementById("normalFeedControls").style.display = "none";
+  document.getElementById("normalFeedBtns").style.display = "none";
+  document.getElementById("swipeHint").style.display = "none";
+  document.getElementById("btnStartBlitz").style.display = "none";
+  currentCardIndex = Math.floor(Math.random() * state.cards.length);
+  renderCurrentCard();
+  blitzTimerId = setInterval(() => {
+    blitzTimeLeft--;
+    document.getElementById("blitzTimer").textContent = `${blitzTimeLeft}s`;
+    if (blitzTimeLeft <= 0) stopBlitz(true);
+  }, 1000);
 });
+document.getElementById("btnExitBlitz").addEventListener("click", () => stopBlitz(false));
 
 // --- RIPASSA ERRORI ---
 function renderReview() {
@@ -1145,49 +1343,28 @@ function renderReview() {
         </div>
       </div>
     </div>`;
-  document.getElementById("btnRevealReview").addEventListener("click", () => {
-    document.getElementById("reviewAnswerBox").classList.add("show");
-  });
-  document.getElementById("btnReviewAgain").addEventListener("click", () => {
-    reviewIndex = (idx + 1) % state.logs.length;
-    renderReview();
-  });
+  document.getElementById("btnRevealReview").addEventListener("click", () => document.getElementById("reviewAnswerBox").classList.add("show"));
+  document.getElementById("btnReviewAgain").addEventListener("click", () => { reviewIndex = (idx + 1) % state.logs.length; renderReview(); });
   document.getElementById("btnReviewMastered").addEventListener("click", (ev) => {
-    burstSparks(ev.currentTarget);
-    haptic([12, 30, 18]);
-    state.logs.splice(idx, 1);
-    if (reviewIndex >= state.logs.length) reviewIndex = 0;
-    markActivity(15);
-    showToast("+15 XP • Imparato!", "ok");
+    burstSparks(ev.currentTarget); haptic([12, 30, 18]);
+    state.logs.splice(idx, 1); if (reviewIndex >= state.logs.length) reviewIndex = 0;
+    markActivity(15); showToast("+15 XP • Imparato!", "ok");
   });
 }
 
 function renderLogs() {
   const box = document.getElementById("logContainer");
-  if (!state.logs.length) {
-    box.innerHTML = `<div class="empty">Ancora nessun upgrade salvato.</div>`;
-    return;
-  }
+  if (!state.logs.length) { box.innerHTML = `<div class="empty">Ancora nessun upgrade salvato.</div>`; return; }
   box.innerHTML = state.logs.slice(0, 15).map(l => `
-    <div class="log-item">
-      <span class="old">${esc(l.old)}</span>
-      <span class="new">${esc(l.new)}</span>
-      <span class="note">${esc(l.note || "")}</span>
-    </div>`).join("");
+    <div class="log-item"><span class="old">${esc(l.old)}</span><span class="new">${esc(l.new)}</span><span class="note">${esc(l.note || "")}</span></div>`).join("");
 }
 
 // --- EXAM SCREEN ---
-function filteredExams() {
-  return currentExamFilter === "all" ? state.exams : state.exams.filter(e => e.type === currentExamFilter);
-}
-
+function filteredExams() { return currentExamFilter === "all" ? state.exams : state.exams.filter(e => e.type === currentExamFilter); }
 function renderCurrentExam() {
   const list = filteredExams();
   const container = document.getElementById("examCardContainer");
-  if (!list.length) {
-    container.innerHTML = `<div class="card theme-exam empty">Nessun esercizio in questa categoria. Premi "Nuova AI"!</div>`;
-    return;
-  }
+  if (!list.length) { container.innerHTML = `<div class="card theme-exam empty">Nessun esercizio in questa categoria. Premi "Nuova AI"!</div>`; return; }
   const ex = list[currentExamIndex % list.length];
   const kwHtml = ex.keyword ? `<div><span class="keyword-pill">${esc(ex.keyword)}</span></div>` : "";
   const formattedPrompt = esc(ex.prompt).replace(/\n/g, "<br/>");
@@ -1195,50 +1372,35 @@ function renderCurrentExam() {
   if (ex.type === "cloze") {
     container.innerHTML = `
       <div class="card theme-exam" id="activeExamCard">
-        <div class="card-top">
-          <span class="tag exam">${esc(ex.standard || "Cambridge C1")}</span>
-          <span class="card-lvl">Multiple Choice</span>
-        </div>
+        <div class="card-top"><span class="tag exam">${esc(ex.standard || "Cambridge C1")}</span><span class="card-lvl">Multiple Choice</span></div>
         <p class="hint" style="margin-top:0;">${esc(ex.instruction)}</p>
         <p class="story">${formattedPrompt}</p>
         <div id="examOptsWrap">${ex.options.map((o, i) => `<button class="opt" data-eidx="${i}">${esc(o)}</button>`).join("")}</div>
         <div class="feedback" id="examFeedback"></div>
       </div>`;
-    container.querySelectorAll(".opt").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.eidx);
-        const cardEl = document.getElementById("activeExamCard");
-        const all = container.querySelectorAll(".opt");
-        all.forEach(b => b.disabled = true);
-        const fb = document.getElementById("examFeedback");
-        if (idx === ex.correct) {
-          btn.classList.add("correct");
-          cardEl.classList.add("anim-correct");
-          burstSparks(btn);
-          haptic([12, 24, 18]);
-          markActivity(30);
-          showToast("+30 XP • Risposta da C1!", "ok");
-          fb.innerHTML = `<strong>Risposta da C1! +30 XP</strong><br/>${esc(ex.explanation)}`;
-        } else {
-          btn.classList.add("wrong");
-          all[ex.correct]?.classList.add("correct");
-          cardEl.classList.add("anim-wrong");
-          haptic([35, 30, 35]);
-          state.logs.unshift({ old: ex.options[idx], new: ex.options[ex.correct], note: ex.standard });
-          markActivity(5);
-          showToast("Quasi! +5 XP salvati nel ripasso", "info");
-          fb.innerHTML = `<strong>Quasi! Risposta corretta: "${esc(ex.options[ex.correct])}".</strong><br/>${esc(ex.explanation)}`;
-        }
-        fb.classList.add("show");
-      });
-    });
+    container.querySelectorAll(".opt").forEach(btn => btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.eidx);
+      const cardEl = document.getElementById("activeExamCard");
+      const all = container.querySelectorAll(".opt");
+      all.forEach(b => b.disabled = true);
+      const fb = document.getElementById("examFeedback");
+      if (idx === ex.correct) {
+        btn.classList.add("correct"); cardEl.classList.add("anim-correct"); burstSparks(btn); haptic([12, 24, 18]);
+        state.stats.examPerfect = (state.stats.examPerfect || 0) + 1;
+        markActivity(30); showToast("+30 XP • Risposta da C1!", "ok");
+        fb.innerHTML = `<strong>Risposta da C1! +30 XP</strong><br/>${esc(ex.explanation)}`;
+      } else {
+        btn.classList.add("wrong"); all[ex.correct]?.classList.add("correct"); cardEl.classList.add("anim-wrong"); haptic([35, 30, 35]);
+        state.logs.unshift({ old: ex.options[idx], new: ex.options[ex.correct], note: ex.standard });
+        markActivity(5); showToast("Quasi! +5 XP salvati nel ripasso", "info");
+        fb.innerHTML = `<strong>Quasi! Risposta corretta: "${esc(ex.options[ex.correct])}".</strong><br/>${esc(ex.explanation)}`;
+      }
+      fb.classList.add("show");
+    }));
   } else {
     container.innerHTML = `
       <div class="card theme-exam" id="activeExamCard">
-        <div class="card-top">
-          <span class="tag exam">${esc(ex.standard || "Cambridge C1")}</span>
-          <span class="card-lvl">${ex.type === "open" ? "Open Cloze" : (ex.type === "wordform" ? "Word Formation" : "Key Word Transform")}</span>
-        </div>
+        <div class="card-top"><span class="tag exam">${esc(ex.standard || "Cambridge C1")}</span><span class="card-lvl">${ex.type === "open" ? "Open Cloze" : (ex.type === "wordform" ? "Word Formation" : "Key Word Transform")}</span></div>
         <p class="hint" style="margin-top:0;">${esc(ex.instruction)}</p>
         <p class="story" style="font-size:15px;">${formattedPrompt}</p>
         ${kwHtml}
@@ -1251,22 +1413,17 @@ function renderCurrentExam() {
       const cardEl = document.getElementById("activeExamCard");
       const fb = document.getElementById("examFeedback");
       if (!val) { showToast("Scrivi prima una risposta", "err"); return; }
-      cardEl.classList.remove("anim-correct", "anim-wrong");
-      void cardEl.offsetWidth;
+      cardEl.classList.remove("anim-correct", "anim-wrong"); void cardEl.offsetWidth;
       const accepted = [norm(ex.answer), ...(ex.altAnswers || []).map(norm)];
       if (accepted.includes(val)) {
-        cardEl.classList.add("anim-correct");
-        burstSparks(ev.currentTarget);
-        haptic([12, 24, 18]);
-        markActivity(35);
-        showToast("+35 XP • Perfetto!", "ok");
+        cardEl.classList.add("anim-correct"); burstSparks(ev.currentTarget); haptic([12, 24, 18]);
+        state.stats.examPerfect = (state.stats.examPerfect || 0) + 1;
+        markActivity(35); showToast("+35 XP • Perfetto!", "ok");
         fb.innerHTML = `<strong>Perfetto! +35 XP</strong><br/>Risposta attesa: <strong>${esc(ex.answer)}</strong><div class="c1-box">${esc(ex.explanation)}</div>`;
       } else {
-        cardEl.classList.add("anim-wrong");
-        haptic([35, 30, 35]);
+        cardEl.classList.add("anim-wrong"); haptic([35, 30, 35]);
         state.logs.unshift({ old: val, new: ex.answer, note: ex.standard });
-        markActivity(5);
-        showToast("Salvata negli errori da ripassare", "info");
+        markActivity(5); showToast("Salvata negli errori da ripassare", "info");
         fb.innerHTML = `<strong>Risposta attesa: "${esc(ex.answer)}"</strong><div class="c1-box">${esc(ex.explanation)}</div>`;
       }
       fb.classList.add("show");
@@ -1274,49 +1431,27 @@ function renderCurrentExam() {
   }
 }
 
-document.querySelectorAll("#examFilterChips .chip").forEach(ch => {
-  ch.addEventListener("click", () => {
-    document.querySelectorAll("#examFilterChips .chip").forEach(x => x.classList.remove("active"));
-    ch.classList.add("active");
-    currentExamFilter = ch.dataset.efilter;
-    currentExamIndex = 0;
-    renderCurrentExam();
-  });
-});
+document.querySelectorAll("#examFilterChips .chip").forEach(ch => ch.addEventListener("click", () => {
+  document.querySelectorAll("#examFilterChips .chip").forEach(x => x.classList.remove("active"));
+  ch.classList.add("active"); currentExamFilter = ch.dataset.efilter; currentExamIndex = 0; renderCurrentExam();
+}));
 document.getElementById("btnNextExam").addEventListener("click", () => { currentExamIndex++; renderCurrentExam(); });
 document.getElementById("btnAiExam").addEventListener("click", async () => {
   const types = ["cloze", "open", "wordform", "transform"];
   const chosen = currentExamFilter === "all" ? types[Math.floor(Math.random() * types.length)] : currentExamFilter;
   const container = document.getElementById("examCardContainer");
-  const prevHtml = container.innerHTML;
   container.innerHTML = skeletonCardHtml();
   try {
     let prompt = "";
-    if (chosen === "cloze") {
-      prompt = `Genera 1 domanda stile Cambridge C1 Advanced Use of English Part 1 (Multiple-Choice Cloze) ambientata su serie TV, musica o viaggi. Rispondi SOLO in JSON valido:
-{"type":"cloze","standard":"Cambridge C1 • Part 1","instruction":"Scegli l'unica opzione corretta.","prompt":"Frase con ______","options":["a","b","c","d"],"correct":0,"explanation":"Spiegazione breve in italiano"}`;
-    } else if (chosen === "open") {
-      prompt = `Genera 1 domanda stile Cambridge C1 Part 2 (Open Cloze, 1 sola parola mancante grammaticale o connettore). Rispondi SOLO in JSON valido:
-{"type":"open","standard":"Cambridge C1 • Part 2","instruction":"Scrivi UNA sola parola.","prompt":"Frase con ______","answer":"parola","explanation":"Spiegazione breve in italiano"}`;
-    } else if (chosen === "wordform") {
-      prompt = `Genera 1 domanda stile Cambridge C1 Part 3 (Word Formation). Rispondi SOLO in JSON valido:
-{"type":"wordform","standard":"Cambridge C1 • Part 3","instruction":"Trasforma la parola in maiuscolo.","prompt":"Frase con ______","keyword":"ROOTWORD","answer":"transformedword","explanation":"Spiegazione breve in italiano"}`;
-    } else {
-      prompt = `Genera 1 domanda stile Cambridge C1 Part 4 (Key Word Transformation). Rispondi SOLO in JSON valido:
-{"type":"transform","standard":"Cambridge C1 • Part 4","instruction":"Riscrivi la frase usando la parola in maiuscolo (3-6 parole).","prompt":"Original: ...\\n\\n... ______ ...","keyword":"KEYWORD","answer":"risposta corretta","altAnswers":[],"explanation":"Spiegazione breve in italiano"}`;
-    }
+    if (chosen === "cloze") prompt = `Genera 1 domanda stile Cambridge C1 Advanced Use of English Part 1 (Multiple-Choice Cloze) su serie TV, musica o viaggi. SOLO JSON valido: {"type":"cloze","standard":"Cambridge C1 • Part 1","instruction":"Scegli l'unica opzione corretta.","prompt":"Frase con ______","options":["a","b","c","d"],"correct":0,"explanation":"Spiegazione breve in italiano"}`;
+    else if (chosen === "open") prompt = `Genera 1 domanda stile Cambridge C1 Part 2 (Open Cloze, 1 sola parola). SOLO JSON valido: {"type":"open","standard":"Cambridge C1 • Part 2","instruction":"Scrivi UNA sola parola.","prompt":"Frase con ______","answer":"parola","explanation":"Spiegazione breve in italiano"}`;
+    else if (chosen === "wordform") prompt = `Genera 1 domanda stile Cambridge C1 Part 3 (Word Formation). SOLO JSON valido: {"type":"wordform","standard":"Cambridge C1 • Part 3","instruction":"Trasforma la parola in maiuscolo.","prompt":"Frase con ______","keyword":"ROOTWORD","answer":"transformedword","explanation":"Spiegazione breve in italiano"}`;
+    else prompt = `Genera 1 domanda stile Cambridge C1 Part 4 (Key Word Transformation). SOLO JSON valido: {"type":"transform","standard":"Cambridge C1 • Part 4","instruction":"Riscrivi la frase usando la parola in maiuscolo (3-6 parole).","prompt":"Original: ...\\n\\n... ______ ...","keyword":"KEYWORD","answer":"risposta corretta","altAnswers":[],"explanation":"Spiegazione breve in italiano"}`;
     const parsed = JSON.parse(await callGemini(prompt, true));
-    state.exams.unshift(parsed);
-    currentExamIndex = 0;
+    state.exams.unshift(parsed); currentExamIndex = 0;
     if (currentExamFilter !== "all" && currentExamFilter !== parsed.type) currentExamFilter = parsed.type;
-    saveState();
-    renderCurrentExam();
-    showToast("Nuovo test C1 pronto", "ok");
-  } catch (e) {
-    container.innerHTML = prevHtml;
-    renderCurrentExam();
-    showToast(e.message, "err");
-  }
+    saveState(); renderCurrentExam(); showToast("Nuovo test C1 pronto", "ok");
+  } catch (e) { renderCurrentExam(); showToast(e.message, "err"); }
 });
 
 // --- VIDEO SCREEN ---
@@ -1334,17 +1469,9 @@ function extractYouTubeId(url) {
 
 function renderVideos() {
   const box = document.getElementById("videoListContainer");
-  const filtered = state.videos.map((v, realIdx) => ({ v, realIdx }))
-    .filter(({ v }) => currentVideoFilter === "all" || v.topic === currentVideoFilter);
-
-  if (!state.videos.length) {
-    box.innerHTML = `<div class="card empty">La tua playlist è vuota.<br/>Copia il link di un video YouTube o TED e incollalo qui sopra!</div>`;
-    return;
-  }
-  if (!filtered.length) {
-    box.innerHTML = `<div class="card empty">Nessun video in questa categoria.</div>`;
-    return;
-  }
+  const filtered = state.videos.map((v, realIdx) => ({ v, realIdx })).filter(({ v }) => currentVideoFilter === "all" || v.topic === currentVideoFilter);
+  if (!state.videos.length) { box.innerHTML = `<div class="card empty">La tua playlist è vuota.<br/>Copia il link di un video YouTube o TED e incollalo qui sopra!</div>`; return; }
+  if (!filtered.length) { box.innerHTML = `<div class="card empty">Nessun video in questa categoria.</div>`; return; }
 
   const labelMap = { tv: "Serie TV", music: "Musica", travel: "Viaggi", ted: "TED Talk" };
   box.innerHTML = filtered.map(({ v, realIdx: i }) => {
@@ -1358,10 +1485,7 @@ function renderVideos() {
       : `<div style="margin-bottom:12px;"><a class="link-btn" href="${esc(v.url)}" target="_blank" rel="noopener">Apri su ${v.url.includes("ted.com") ? "TED.com" : "sorgente esterna"}</a></div>`;
     return `
       <div class="card ${themeCls}" id="vcard-${i}">
-        <div class="card-top">
-          <span class="tag ${tagClass}">${esc(labelMap[v.topic] || "Video")}</span>
-          <button class="del-btn" data-del="${i}" title="Rimuovi">✕</button>
-        </div>
+        <div class="card-top"><span class="tag ${tagClass}">${esc(labelMap[v.topic] || "Video")}</span><button class="del-btn" data-del="${i}">✕</button></div>
         <div class="video-title">${esc(v.title)}</div>
         ${mediaHtml}
         <div class="btn-row">
@@ -1370,148 +1494,81 @@ function renderVideos() {
           <button class="btn" data-ai-vid="${i}">Sfida AI</button>
         </div>
         <div class="notes-box ${notesOpen ? "open" : ""}" id="vnotes-box-${i}">
-          <label style="font-size:12px; font-weight:700; color:var(--neon-cyan);">Appunti rapidi di vocaboli / espressioni</label>
+          <label style="font-size:12px; font-weight:700; color:var(--neon-cyan);">Appunti rapidi (una espressione per riga)</label>
           <textarea data-notes-input="${i}" placeholder="Es: compelling = coinvolgente&#10;go off the beaten path = fuori dai soliti giri...">${esc(v.notes || "")}</textarea>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn small secondary" data-save-notes="${i}">Salva appunti</button>
-          </div>
+          <div class="btn-row" style="margin-top:8px;"><button class="btn small secondary" data-save-notes="${i}">Salva appunti</button></div>
         </div>
         <div class="feedback ${v.aiPrompt ? "show" : ""}" id="vfb-${i}">${v.aiPrompt || ""}</div>
       </div>`;
   }).join("");
 
   box.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
-    const idx = Number(btn.dataset.del);
-    openNoteIds.delete(idx);
-    state.videos.splice(idx, 1);
-    saveState();
-    renderVideos();
-    showToast("Video rimosso", "info");
+    const idx = Number(btn.dataset.del); openNoteIds.delete(idx); state.videos.splice(idx, 1); saveState(); renderVideos(); showToast("Video rimosso", "info");
   }));
-
   box.querySelectorAll("[data-watch]").forEach(btn => btn.addEventListener("click", (ev) => {
     const idx = Number(btn.dataset.watch);
-    if (!state.videos[idx].watched) {
-      state.videos[idx].watched = true;
-      burstSparks(ev.currentTarget);
-      haptic([12, 20]);
-      markActivity(25);
-      renderVideos();
-      showToast("+25 XP • Video completato!", "ok");
-    }
+    if (!state.videos[idx].watched) { state.videos[idx].watched = true; burstSparks(ev.currentTarget); haptic([12, 20]); markActivity(25); renderVideos(); showToast("+25 XP • Video completato!", "ok"); }
   }));
-
   box.querySelectorAll("[data-toggle-notes]").forEach(btn => btn.addEventListener("click", () => {
-    const idx = Number(btn.dataset.toggleNotes);
-    const boxEl = document.getElementById(`vnotes-box-${idx}`);
-    if (openNoteIds.has(idx)) { openNoteIds.delete(idx); boxEl.classList.remove("open"); }
-    else { openNoteIds.add(idx); boxEl.classList.add("open"); }
+    const idx = Number(btn.dataset.toggleNotes); const boxEl = document.getElementById(`vnotes-box-${idx}`);
+    if (openNoteIds.has(idx)) { openNoteIds.delete(idx); boxEl.classList.remove("open"); } else { openNoteIds.add(idx); boxEl.classList.add("open"); }
   }));
-
   box.querySelectorAll("[data-save-notes]").forEach(btn => btn.addEventListener("click", () => {
-    const idx = Number(btn.dataset.saveNotes);
-    const ta = box.querySelector(`[data-notes-input="${idx}"]`);
-    state.videos[idx].notes = ta.value;
-    saveState();
+    const idx = Number(btn.dataset.saveNotes); const ta = box.querySelector(`[data-notes-input="${idx}"]`);
+    state.videos[idx].notes = ta.value; saveState();
     const toggleBtn = box.querySelector(`[data-toggle-notes="${idx}"]`);
     if (toggleBtn) toggleBtn.textContent = `Vocaboli${ta.value.trim() ? " ●" : ""}`;
-    showToast("Appunti salvati sul telefono", "ok");
+    showToast("Salvati anche nel Glossario!", "ok");
   }));
-
   box.querySelectorAll("[data-ai-vid]").forEach(btn => btn.addEventListener("click", async () => {
-    const idx = Number(btn.dataset.aiVid);
-    const v = state.videos[idx];
-    const fb = document.getElementById(`vfb-${idx}`);
-    fb.innerHTML = `<div class="skel-line short"></div><div class="skel-line"></div>`;
-    fb.classList.add("show");
+    const idx = Number(btn.dataset.aiVid); const v = state.videos[idx]; const fb = document.getElementById(`vfb-${idx}`);
+    fb.innerHTML = `<div class="skel-line short"></div><div class="skel-line"></div>`; fb.classList.add("show");
     try {
-      const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1 → C1).
-Ha appena guardato un video intitolato: "${v.title}" (tema: ${v.topic}).
-Genera una micro-sfida breve in JSON valido:
-{
-  "question": "1 domanda stimolante in inglese per farla rispondere a voce o per iscritto",
-  "keywords": ["parola C1 1", "parola C1 2", "espressione utile 3"],
-  "tip": "Breve suggerimento in italiano (max 20 parole)"
-}`;
+      const prompt = `Tutor inglese per ragazza italiana 22 anni (B1→C1). Video: "${v.title}" (${v.topic}). SOLO JSON valido: {"question":"1 domanda in inglese","keywords":["parola C1 1","parola C1 2","espressione 3"],"tip":"suggerimento breve in italiano"}`;
       const res = JSON.parse(await callGemini(prompt, true));
-      const html = `
-        <strong>Domanda:</strong> ${esc(res.question)}
-        <div class="c1-box"><strong>Usa queste 3 parole/espressioni:</strong><br/>${(res.keywords || []).map(k => esc(k)).join(" • ")}</div>
-        <div style="margin-top:8px; font-size:12.5px; color:var(--muted);">${esc(res.tip || "")}</div>`;
-      v.aiPrompt = html;
-      fb.innerHTML = html;
-      saveState();
-      showToast("Sfida video pronta", "ok");
-    } catch (e) {
-      fb.classList.remove("show");
-      showToast(e.message, "err");
-    }
+      const html = `<strong>Domanda:</strong> ${esc(res.question)}<div class="c1-box"><strong>Usa queste 3 parole/espressioni:</strong><br/>${(res.keywords || []).map(k => esc(k)).join(" • ")}</div><div style="margin-top:8px; font-size:12.5px; color:var(--muted);">${esc(res.tip || "")}</div>`;
+      v.aiPrompt = html; fb.innerHTML = html; saveState(); showToast("Sfida video pronta", "ok");
+    } catch (e) { fb.classList.remove("show"); showToast(e.message, "err"); }
   }));
 }
 
 document.querySelectorAll("#videoFilterChips .chip").forEach(ch => ch.addEventListener("click", () => {
   document.querySelectorAll("#videoFilterChips .chip").forEach(x => x.classList.remove("active"));
-  ch.classList.add("active");
-  currentVideoFilter = ch.dataset.vfilter;
-  renderVideos();
+  ch.classList.add("active"); currentVideoFilter = ch.dataset.vfilter; renderVideos();
 }));
-
 document.getElementById("btnAddVideo").addEventListener("click", () => {
   const title = document.getElementById("vidTitle").value.trim() || "Video in inglese";
   const url = document.getElementById("vidUrl").value.trim();
   const topic = document.getElementById("vidTopic").value;
-  if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
-    showToast("Incolla un link valido (https://...)", "err");
-    return;
-  }
+  if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) { showToast("Incolla un link valido (https://...)", "err"); return; }
   state.videos.unshift({ title, url, topic, watched: false, notes: "", aiPrompt: "" });
-  saveState();
-  renderVideos();
-  document.getElementById("vidTitle").value = "";
-  document.getElementById("vidUrl").value = "";
+  saveState(); renderVideos(); document.getElementById("vidTitle").value = ""; document.getElementById("vidUrl").value = "";
   showToast("Video aggiunto alla playlist", "ok");
 });
 
 // --- FEED SCREEN WITH SWIPE ---
 function filteredCards() {
+  if (blitzActive) return state.cards;
   return currentTopic === "all" ? state.cards : state.cards.filter(c => c.topic === currentTopic);
 }
-
 function attachSwipe(cardEl, total) {
-  if (!cardEl || total < 2) return;
+  if (!cardEl || total < 2 || blitzActive) return;
   let startX = 0, curX = 0, dragging = false;
   cardEl.addEventListener("touchstart", (e) => {
     if (e.target.closest("button")) return;
-    startX = e.touches[0].clientX;
-    dragging = true;
-    cardEl.style.transition = "none";
+    startX = e.touches[0].clientX; dragging = true; cardEl.style.transition = "none";
   }, { passive: true });
   cardEl.addEventListener("touchmove", (e) => {
-    if (!dragging) return;
-    curX = e.touches[0].clientX - startX;
+    if (!dragging) return; curX = e.touches[0].clientX - startX;
     if (Math.abs(curX) < 10) return;
-    const rot = Math.max(-9, Math.min(9, curX / 22));
-    cardEl.style.transform = `translateX(${curX}px) rotate(${rot}deg)`;
+    cardEl.style.transform = `translateX(${curX}px) rotate(${Math.max(-9, Math.min(9, curX / 22))}deg)`;
     cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(curX) / 420));
   }, { passive: true });
   cardEl.addEventListener("touchend", () => {
-    if (!dragging) return;
-    dragging = false;
-    cardEl.style.transition = "transform .24s ease, opacity .24s ease";
-    if (curX < -85) {
-      haptic(8);
-      cardEl.style.transform = "translateX(-110%) rotate(-10deg)";
-      cardEl.style.opacity = "0";
-      setTimeout(() => { currentCardIndex++; renderCurrentCard(); }, 180);
-    } else if (curX > 85) {
-      haptic(8);
-      cardEl.style.transform = "translateX(110%) rotate(10deg)";
-      cardEl.style.opacity = "0";
-      setTimeout(() => { currentCardIndex = (currentCardIndex - 1 + total) % total; renderCurrentCard(); }, 180);
-    } else {
-      cardEl.style.transform = "";
-      cardEl.style.opacity = "1";
-    }
+    if (!dragging) return; dragging = false; cardEl.style.transition = "transform .24s ease, opacity .24s ease";
+    if (curX < -85) { haptic(8); cardEl.style.transform = "translateX(-110%) rotate(-10deg)"; cardEl.style.opacity = "0"; setTimeout(() => { currentCardIndex++; renderCurrentCard(); }, 180); }
+    else if (curX > 85) { haptic(8); cardEl.style.transform = "translateX(110%) rotate(10deg)"; cardEl.style.opacity = "0"; setTimeout(() => { currentCardIndex = (currentCardIndex - 1 + total) % total; renderCurrentCard(); }, 180); }
+    else { cardEl.style.transform = ""; cardEl.style.opacity = "1"; }
     curX = 0;
   });
 }
@@ -1519,32 +1576,19 @@ function attachSwipe(cardEl, total) {
 function renderCurrentCard() {
   const list = filteredCards();
   const container = document.getElementById("feedCardContainer");
-  const counterEl = document.getElementById("feedCounter");
-  const barEl = document.getElementById("feedMiniBar");
-
-  if (!list.length) {
-    counterEl.textContent = "0 card";
-    barEl.style.width = "0%";
-    container.innerHTML = `<div class="card empty">Nessuna card per questa categoria. Premi "Genera AI"!</div>`;
-    return;
-  }
+  if (!list.length) { container.innerHTML = `<div class="card empty">Nessuna card per questa categoria. Premi "Genera AI"!</div>`; return; }
   const pos = (currentCardIndex % list.length) + 1;
-  counterEl.textContent = `Card ${pos} / ${list.length}`;
-  barEl.style.width = Math.round((pos / list.length) * 100) + "%";
+  document.getElementById("feedCounter").textContent = `Card ${pos} / ${list.length}`;
+  document.getElementById("feedMiniBar").style.width = Math.round((pos / list.length) * 100) + "%";
 
   const c = list[currentCardIndex % list.length];
   const themeCls = `theme-${c.topic || "tv"}`;
   const tagClass = c.topic === "music" ? "music" : (c.topic === "travel" ? "travel" : "");
   container.innerHTML = `
     <div class="card swipeable ${themeCls}" id="activeFeedCard">
-      <div class="card-top">
-        <span class="tag ${tagClass}">${esc(c.label || c.topic)}</span>
-        <span class="card-lvl">${esc(c.level || "B2 → C1")}</span>
-      </div>
+      <div class="card-top"><span class="tag ${tagClass}">${esc(c.label || c.topic)}</span><span class="card-lvl">${esc(c.level || "B2 → C1")}</span></div>
       <p class="story">${esc(c.story)}</p>
-      <div class="audio-row">
-        <button class="btn secondary small" onclick="speakText(${JSON.stringify(c.story).replace(/"/g,'&quot;')})">Ascolta (${state.accent === "en-US" ? "US" : "UK"})</button>
-      </div>
+      <div class="audio-row"><button class="btn secondary small" onclick="speakText(${JSON.stringify(c.story).replace(/"/g,'&quot;')})">Ascolta (${state.accent === "en-US" ? "US" : "UK"})</button></div>
       <p class="question">${esc(c.question)}</p>
       <div id="optsWrap">${c.options.map((o, i) => `<button class="opt" data-idx="${i}">${esc(o)}</button>`).join("")}</div>
       <div class="feedback" id="cardFeedback"></div>
@@ -1552,41 +1596,39 @@ function renderCurrentCard() {
   const cardEl = document.getElementById("activeFeedCard");
   attachSwipe(cardEl, list.length);
 
-  container.querySelectorAll(".opt").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.idx);
-      const all = container.querySelectorAll(".opt");
-      all.forEach(b => b.disabled = true);
-      const fb = document.getElementById("cardFeedback");
-      if (idx === c.correct) {
-        btn.classList.add("correct");
-        cardEl.classList.add("anim-correct");
-        burstSparks(btn);
-        haptic([12, 24, 18]);
-        markActivity(20);
-        showToast("+20 XP • Perfetto!", "ok");
-        fb.innerHTML = `<strong>Perfetto! +20 XP</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
-      } else {
-        btn.classList.add("wrong");
-        all[c.correct]?.classList.add("correct");
-        cardEl.classList.add("anim-wrong");
-        haptic([35, 30, 35]);
-        state.logs.unshift({ old: c.options[idx], new: c.options[c.correct], note: c.explanation });
-        markActivity(5);
-        showToast("+5 XP • Salvato nel ripasso", "info");
-        fb.innerHTML = `<strong>Quasi! (+5 XP per il tentativo)</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
+  container.querySelectorAll(".opt").forEach(btn => btn.addEventListener("click", () => {
+    const idx = Number(btn.dataset.idx);
+    const all = container.querySelectorAll(".opt");
+    all.forEach(b => b.disabled = true);
+    const fb = document.getElementById("cardFeedback");
+    state.stats.cardsDone = (state.stats.cardsDone || 0) + 1;
+    if (idx === c.correct) {
+      btn.classList.add("correct"); cardEl.classList.add("anim-correct"); burstSparks(btn); haptic([12, 24, 18]);
+      if (blitzActive) {
+        blitzScore++; document.getElementById("blitzScore").textContent = String(blitzScore);
+        setTimeout(() => { if (blitzActive) { currentCardIndex++; renderCurrentCard(); } }, 420);
+        return;
       }
-      fb.classList.add("show");
-    });
-  });
+      markActivity(20); showToast("+20 XP • Perfetto!", "ok");
+      fb.innerHTML = `<strong>Perfetto! +20 XP</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
+    } else {
+      btn.classList.add("wrong"); all[c.correct]?.classList.add("correct"); cardEl.classList.add("anim-wrong"); haptic([35, 30, 35]);
+      if (blitzActive) {
+        setTimeout(() => { if (blitzActive) { currentCardIndex++; renderCurrentCard(); } }, 650);
+        return;
+      }
+      state.logs.unshift({ old: c.options[idx], new: c.options[c.correct], note: c.explanation });
+      markActivity(5); showToast("+5 XP • Salvato nel ripasso", "info");
+      fb.innerHTML = `<strong>Quasi! (+5 XP per il tentativo)</strong><br/>${esc(c.explanation)}<div class="c1-box"><strong>C1 Upgrade:</strong> ${esc(c.c1Upgrade)}</div>`;
+    }
+    fb.classList.add("show");
+  }));
 }
 
 function speakText(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = state.accent || "en-GB";
-  u.rate = 0.96;
+  const u = new SpeechSynthesisUtterance(text); u.lang = state.accent || "en-GB"; u.rate = 0.96;
   window.speechSynthesis.speak(u);
 }
 
@@ -1594,10 +1636,7 @@ async function callGemini(promptText, expectJson = false) {
   if (!state.apiKey) throw new Error("Inserisci la chiave Gemini nelle Impostazioni.");
   const model = (state.model || "gemini-2.5-flash").trim();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-  const body = {
-    contents: [{ parts: [{ text: promptText }] }],
-    generationConfig: expectJson ? { responseMimeType: "application/json", temperature: 0.7 } : { temperature: 0.7 }
-  };
+  const body = { contents: [{ parts: [{ text: promptText }] }], generationConfig: expectJson ? { responseMimeType: "application/json", temperature: 0.7 } : { temperature: 0.7 } };
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.message || "Errore API Gemini.");
@@ -1609,36 +1648,16 @@ async function callGemini(promptText, expectJson = false) {
 document.getElementById("btnAiCard").addEventListener("click", async () => {
   const topicChoice = currentTopic === "all" ? ["tv", "music", "travel"][Math.floor(Math.random() * 3)] : currentTopic;
   const labelMap = { tv: "Serie TV", music: "Musica", travel: "Viaggi" };
-  const container = document.getElementById("feedCardContainer");
-  container.innerHTML = skeletonCardHtml();
+  document.getElementById("feedCardContainer").innerHTML = skeletonCardHtml();
   try {
-    const prompt = `Sei un tutor di inglese moderno per una ragazza italiana di 22 anni (livello B1 che punta al C1).
-Crea UNA micro-card social in stile feed sul tema "${labelMap[topicChoice]}".
-Rispondi SOLO con JSON valido con questa struttura esatta:
-{
-  "topic": "${topicChoice}",
-  "label": "${labelMap[topicChoice]}",
-  "level": "B2 → C1",
-  "story": "Breve frase/micro-storia naturale in inglese (max 28 parole)",
-  "question": "Domanda breve in italiano su un idiom, phrasal verb o espressione C1",
-  "options": ["risposta corretta", "distrattore 1", "distrattore 2"],
-  "correct": 0,
-  "explanation": "Spiegazione breve e simpatica in italiano (max 25 parole)",
-  "c1Upgrade": "Una frase di esempio naturale di livello C1 sullo stesso tema"
-}
-Mescola pure l'ordine delle opzioni aggiornando l'indice 'correct'.`;
+    const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1→C1). Crea UNA micro-card social sul tema "${labelMap[topicChoice]}". SOLO JSON valido:
+{"topic":"${topicChoice}","label":"${labelMap[topicChoice]}","level":"B2 → C1","story":"Frase inglese max 28 parole","question":"Domanda breve in italiano","options":["corretta","distrattore 1","distrattore 2"],"correct":0,"explanation":"Spiegazione breve in italiano","c1Upgrade":"Frase naturale C1"}`;
     const parsed = JSON.parse(await callGemini(prompt, true));
     if (!parsed.story || !Array.isArray(parsed.options)) throw new Error("Formato non valido.");
-    state.cards.unshift(parsed);
-    currentCardIndex = 0;
+    state.cards.unshift(parsed); currentCardIndex = 0;
     if (currentTopic !== "all" && currentTopic !== parsed.topic) currentTopic = parsed.topic;
-    saveState();
-    renderCurrentCard();
-    showToast("Nuova card AI pronta", "ok");
-  } catch (e) {
-    renderCurrentCard();
-    showToast(e.message, "err");
-  }
+    saveState(); renderCurrentCard(); showToast("Nuova card AI pronta", "ok");
+  } catch (e) { renderCurrentCard(); showToast(e.message, "err"); }
 });
 
 // --- LEVEL UP C1 ---
@@ -1646,207 +1665,131 @@ document.getElementById("btnLevelUp").addEventListener("click", async (ev) => {
   const input = document.getElementById("b1Input").value.trim();
   const out = document.getElementById("levelupOutput");
   if (!input) { showToast("Scrivi prima una frase in inglese", "err"); return; }
-  out.innerHTML = `<div class="skel-line short"></div><div class="skel-line tall"></div><div class="skel-line tall"></div>`;
-  out.classList.add("show");
+  out.innerHTML = `<div class="skel-line short"></div><div class="skel-line tall"></div><div class="skel-line tall"></div>`; out.classList.add("show");
   try {
-    const prompt = `Sei un tutor di inglese per una ragazza italiana di 22 anni (B1→C1, interessi: serie TV, musica, viaggi).
-Frase originale dell'utente: "${input}"
-Rispondi SOLO in JSON valido:
-{
-  "correctedB2": "Versione corretta e pulita",
-  "c1Natural": "Versione super naturale da madrelingua 22enne / livello C1",
-  "tips": ["Spunto 1 in italiano breve", "Spunto 2 in italiano breve"]
-}`;
+    const prompt = `Tutor inglese (B1→C1). Frase: "${input}". SOLO JSON valido: {"correctedB2":"Versione corretta","c1Natural":"Versione naturale C1","tips":["Spunto 1 in italiano","Spunto 2 in italiano"]}`;
     const res = JSON.parse(await callGemini(prompt, true));
     out.innerHTML = `
       <div class="compare-box">
-        <div class="cmp-card">
-          <div class="cmp-label">B1 • La tua frase</div>
-          <div class="cmp-text" style="color:#fda4af;">${esc(input)}</div>
-        </div>
+        <div class="cmp-card"><div class="cmp-label">B1 • La tua frase</div><div class="cmp-text" style="color:#fda4af;">${esc(input)}</div></div>
         <div class="cmp-card c1-after">
-          <div class="cmp-label">C1 • Suona così</div>
-          <div class="cmp-text" style="color:#ecfeff; font-weight:600;">${esc(res.c1Natural)}</div>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn secondary small" id="btnCopyC1">Copia</button>
-            <button class="btn secondary small" id="btnListenC1">Ascolta</button>
-          </div>
+          <div class="cmp-label">C1 • Suona così</div><div class="cmp-text" style="color:#ecfeff; font-weight:600;">${esc(res.c1Natural)}</div>
+          <div class="btn-row" style="margin-top:8px;"><button class="btn secondary small" id="btnCopyC1">Copia</button><button class="btn secondary small" id="btnListenC1">Ascolta</button></div>
         </div>
       </div>
-      <div style="margin-top:10px; font-size:13px;">
-        <strong>Versione pulita (B2):</strong> ${esc(res.correctedB2)}
-        <ul style="margin:6px 0 0; padding-left:18px; color:var(--muted);">
-          ${(res.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}
-        </ul>
-      </div>`;
+      <div style="margin-top:10px; font-size:13px;"><strong>Versione pulita (B2):</strong> ${esc(res.correctedB2)}
+        <ul style="margin:6px 0 0; padding-left:18px; color:var(--muted);">${(res.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
     document.getElementById("btnCopyC1").addEventListener("click", () => copyText(res.c1Natural));
     document.getElementById("btnListenC1").addEventListener("click", () => speakText(res.c1Natural));
-    burstSparks(ev.currentTarget);
-    haptic([12, 22]);
+    burstSparks(ev.currentTarget); haptic([12, 22]);
     state.logs.unshift({ old: input, new: res.c1Natural, note: (res.tips || [])[0] || "" });
-    markActivity(25);
-    showToast("+25 XP • Salvato nel Registro", "ok");
-  } catch (e) {
-    out.classList.remove("show");
-    showToast(e.message, "err");
-  }
+    markActivity(25); showToast("+25 XP • Salvato nel Glossario", "ok");
+  } catch (e) { out.classList.remove("show"); showToast(e.message, "err"); }
 });
 
 // --- VOICE ---
-function renderVoicePrompt() {
-  const p = VOICE_PROMPTS[currentVoiceIdx % VOICE_PROMPTS.length];
-  document.getElementById("voicePromptText").textContent = p.text;
-}
+function renderVoicePrompt() { document.getElementById("voicePromptText").textContent = VOICE_PROMPTS[currentVoiceIdx % VOICE_PROMPTS.length].text; }
 document.getElementById("btnNewVoicePrompt").addEventListener("click", () => { currentVoiceIdx++; renderVoicePrompt(); });
 document.getElementById("btnReadPrompt").addEventListener("click", () => speakText(document.getElementById("voicePromptText").textContent));
 document.getElementById("btnRecord").addEventListener("click", () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const btn = document.getElementById("btnRecord");
-  const wave = document.getElementById("voiceWave");
-  if (!SR) {
-    showToast("Microfono non supportato: scrivi nel riquadro", "err");
-    return;
-  }
+  const btn = document.getElementById("btnRecord"); const wave = document.getElementById("voiceWave");
+  if (!SR) { showToast("Microfono non supportato: scrivi nel riquadro", "err"); return; }
   if (isRecording && recognition) { recognition.stop(); return; }
-  haptic(15);
-  recognition = new SR();
-  recognition.lang = state.accent || "en-GB";
-  recognition.interimResults = true;
-  recognition.continuous = true;
-  isRecording = true;
-  btn.classList.add("recording");
-  btn.textContent = "Tocca per fermare";
-  wave.classList.add("active");
+  haptic(15); recognition = new SR(); recognition.lang = state.accent || "en-GB"; recognition.interimResults = true; recognition.continuous = true;
+  isRecording = true; btn.classList.add("recording"); btn.textContent = "Tocca per fermare"; wave.classList.add("active");
   showToast(`Ti ascolto (${recognition.lang})...`, "info");
-  const field = document.getElementById("voiceTranscript");
-  let finalTxt = "";
+  const field = document.getElementById("voiceTranscript"); let finalTxt = "";
   recognition.onresult = (ev) => {
     let interim = "";
-    for (let i = ev.resultIndex; i < ev.results.length; i++) {
-      if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript + " ";
-      else interim += ev.results[i][0].transcript;
-    }
+    for (let i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript + " "; else interim += ev.results[i][0].transcript; }
     field.value = (finalTxt + interim).trim();
   };
   recognition.onerror = (ev) => showToast("Microfono: " + ev.error, "err");
-  recognition.onend = () => {
-    isRecording = false;
-    btn.classList.remove("recording");
-    btn.textContent = "Tocca per parlare";
-    wave.classList.remove("active");
-  };
+  recognition.onend = () => { isRecording = false; btn.classList.remove("recording"); btn.textContent = "Tocca per parlare"; wave.classList.remove("active"); };
   recognition.start();
 });
 
 document.getElementById("btnAnalyzeVoice").addEventListener("click", async (ev) => {
-  const txt = document.getElementById("voiceTranscript").value.trim();
-  const fb = document.getElementById("voiceFeedback");
+  const txt = document.getElementById("voiceTranscript").value.trim(); const fb = document.getElementById("voiceFeedback");
   if (!txt) { showToast("Registra o scrivi prima una risposta", "err"); return; }
-  fb.innerHTML = `<div class="skel-line short"></div><div class="skel-line tall"></div>`;
-  fb.classList.add("show");
+  fb.innerHTML = `<div class="skel-line short"></div><div class="skel-line tall"></div>`; fb.classList.add("show");
   try {
-    const prompt = `Valuta questa risposta parlata in inglese di una ragazza di 22 anni (target B1→C1).
-Sfida: "${document.getElementById("voicePromptText").textContent}"
-Risposta: "${txt}"
-Rispondi SOLO in JSON valido:
-{
-  "praise": "Breve complimento incoraggiante in italiano",
-  "c1Version": "Come lo direbbe una madrelingua C1 in modo naturale",
-  "tip1": "Un solo consiglio grammaticale/lessicale chiaro in italiano"
-}`;
+    const prompt = `Valuta risposta vocale inglese (B1→C1). Sfida: "${document.getElementById("voicePromptText").textContent}". Risposta: "${txt}". SOLO JSON valido: {"praise":"Complimento in italiano","c1Version":"Versione C1","tip1":"1 consiglio breve in italiano"}`;
     const res = JSON.parse(await callGemini(prompt, true));
-    fb.innerHTML = `
-      <strong>${esc(res.praise)}</strong>
-      <div class="c1-box"><strong>Versione C1:</strong> ${esc(res.c1Version)}</div>
-      <div style="margin-top:8px;"><strong>Tip:</strong> ${esc(res.tip1)}</div>`;
-    burstSparks(ev.currentTarget);
-    haptic([12, 24, 18]);
+    fb.innerHTML = `<strong>${esc(res.praise)}</strong><div class="c1-box"><strong>Versione C1:</strong> ${esc(res.c1Version)}</div><div style="margin-top:8px;"><strong>Tip:</strong> ${esc(res.tip1)}</div>`;
+    burstSparks(ev.currentTarget); haptic([12, 24, 18]);
+    state.stats.voiceDone = (state.stats.voiceDone || 0) + 1;
     state.logs.unshift({ old: txt, new: res.c1Version, note: "Voice challenge" });
-    markActivity(30);
-    showToast("+30 XP • Sfida vocale completata!", "ok");
-  } catch (e) {
-    fb.classList.remove("show");
-    showToast(e.message, "err");
-  }
+    markActivity(30); showToast("+30 XP • Sfida vocale completata!", "ok");
+  } catch (e) { fb.classList.remove("show"); showToast(e.message, "err"); }
 });
 
 // Topic chips & Next
 document.querySelectorAll("#topicChips .chip").forEach(ch => ch.addEventListener("click", () => {
   document.querySelectorAll("#topicChips .chip").forEach(x => x.classList.remove("active"));
-  ch.classList.add("active");
-  currentTopic = ch.dataset.topic;
-  currentCardIndex = 0;
-  renderCurrentCard();
+  ch.classList.add("active"); currentTopic = ch.dataset.topic; currentCardIndex = 0; renderCurrentCard();
 }));
 document.getElementById("btnNextCard").addEventListener("click", () => { currentCardIndex++; renderCurrentCard(); });
+document.getElementById("btnClearLog").addEventListener("click", () => { state.logs = []; reviewIndex = 0; saveState(); showToast("Registro svuotato", "info"); });
 
-document.getElementById("btnClearLog").addEventListener("click", () => {
-  state.logs = [];
-  reviewIndex = 0;
-  saveState();
-  showToast("Registro svuotato", "info");
-});
-
-// Settings modal + ESC + backdrop close
+// Settings modal
 const modal = document.getElementById("settingsModal");
 const closeSettings = () => modal.classList.remove("open");
 document.getElementById("openSettings").addEventListener("click", () => {
+  document.getElementById("nameInput").value = state.userName || "";
+  document.getElementById("dailyGoalSelect").value = String(state.dailyGoal || 100);
   document.getElementById("accentSelect").value = state.accent || "en-GB";
   document.getElementById("apiKeyInput").value = state.apiKey || "";
   document.getElementById("modelInput").value = state.model || "gemini-2.5-flash";
   modal.classList.add("open");
 });
 document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+document.getElementById("btnReplayOb").addEventListener("click", () => { closeSettings(); openOnboarding(); });
 modal.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeSettings(); });
 
 document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  state.userName = document.getElementById("nameInput").value.trim();
+  state.dailyGoal = Number(document.getElementById("dailyGoalSelect").value) || 100;
   state.accent = document.getElementById("accentSelect").value || "en-GB";
   state.apiKey = document.getElementById("apiKeyInput").value.trim();
   state.model = document.getElementById("modelInput").value.trim() || "gemini-2.5-flash";
-  saveState();
-  renderCurrentCard();
-  showToast("Impostazioni salvate in locale", "ok");
-  closeSettings();
+  saveState(); renderCurrentCard(); showToast("Impostazioni salvate in locale", "ok"); closeSettings();
 });
 
 // Export / Import
 document.getElementById("btnExport").addEventListener("click", () => {
   const safe = { ...state, apiKey: "" };
   const blob = new Blob([JSON.stringify(safe, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "uplevel-english-backup.json";
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "uplevel-english-backup.json"; a.click();
   showToast("Backup JSON scaricato", "ok");
 });
 document.getElementById("btnImport").addEventListener("click", () => document.getElementById("importFile").click());
 document.getElementById("importFile").addEventListener("change", (ev) => {
-  const file = ev.target.files[0];
-  if (!file) return;
+  const file = ev.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const imp = JSON.parse(reader.result);
-      state = { ...state, ...imp, apiKey: state.apiKey };
-      saveState();
-      renderCurrentCard();
-      renderVideos();
-      renderCurrentExam();
-      showToast("Backup importato!", "ok");
-    } catch {
-      showToast("File JSON non valido", "err");
-    }
+      state = { ...defaultState, ...state, ...imp, apiKey: state.apiKey };
+      saveState(); renderCurrentCard(); renderVideos(); renderCurrentExam(); showToast("Backup importato!", "ok");
+    } catch { showToast("File JSON non valido", "err"); }
   };
   reader.readAsText(file);
 });
 
-// Init
+// Init + Splash + First-run Onboarding
 updateHeaderAndProgress();
 renderCurrentCard();
 renderVideos();
 renderCurrentExam();
 renderVoicePrompt();
+
+setTimeout(() => {
+  document.getElementById("splash").classList.add("hide");
+  if (!state.onboardingDone) openOnboarding();
+}, 900);
 </script>
 </body>
 </html>
